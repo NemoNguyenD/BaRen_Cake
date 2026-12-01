@@ -75,8 +75,10 @@ async function guiDonQuaEmail(don) {
     "Món": don.monHang,
     "Chữ trên bánh": don.chuTrenBanh || "—",
     "Ghi chú": don.ghiChu || "—",
-    "Tạm tính": tien(don.tamTinh + (don.phiGiao || 0)),
-    "Tiền cọc": `${tien(don.tienCoc)} (${don.phanTramCoc}%) – nội dung CK: ${don.maDon}`,
+    "Tiền bánh": tien(don.tienBanh),
+    "Phụ kiện": don.tienKem > 0 ? `${tien(don.tienKem)} – ⚠ CẦN KIỂM TRA CÒN HÀNG, chưa tính vào cọc` : "—",
+    "Tổng tạm tính": tien(don.tamTinh + (don.phiGiao || 0)),
+    "Tiền cọc": `${tien(don.tienCoc)} (${don.phanTramCoc}% tiền bánh) – nội dung CK: ${don.maDon}`,
   };
 
   const huy = new AbortController();

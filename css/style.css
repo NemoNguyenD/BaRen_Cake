@@ -57,6 +57,7 @@ a { color: inherit; }
 .nut--vien:hover { background: var(--mau-chinh); color: #fff; }
 .nut--nho { padding: 6px 14px; font-size: 14px; background: var(--mau-chinh); color: #fff; }
 .nut--rong { width: 100%; }
+.nut--nho-vien { padding: 6px 14px; font-size: 14px; margin-top: 8px; }
 .nut:disabled { opacity: .6; cursor: wait; }
 
 /* ---------- Thanh đầu trang ---------- */
@@ -279,6 +280,110 @@ a { color: inherit; }
 .the-tra-cuu b { text-align: right; }
 .trang-thai { color: var(--mau-chinh-dam); }
 @media (min-width: 720px) { .tra-cuu { grid-template-columns: 1fr 160px auto; } }
+
+/* Bộ nhiều ảnh trong hộp chi tiết bánh */
+.the__so-anh {
+  position: absolute; top: 12px; right: 12px; z-index: 1;
+  background: rgba(0, 0, 0, .55); color: #fff; font-size: 12px; padding: 3px 9px; border-radius: 999px;
+}
+.bo-anh { display: grid; gap: 10px; }
+.bo-anh__khung { position: relative; }
+.bo-anh__nut {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  width: 38px; height: 38px; border-radius: 50%; border: none; cursor: pointer;
+  background: rgba(255, 255, 255, .85); color: var(--mau-chu); font-size: 24px; line-height: 1;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .15);
+}
+.bo-anh__nut--trai { left: 10px; }
+.bo-anh__nut--phai { right: 10px; }
+.bo-anh__dem {
+  position: absolute; bottom: 10px; right: 10px;
+  background: rgba(0, 0, 0, .55); color: #fff; font-size: 12px; padding: 2px 8px; border-radius: 999px;
+}
+.bo-anh__nho { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+.bo-anh__thu {
+  flex: 0 0 64px; height: 64px; padding: 0; border: 2px solid transparent; border-radius: 10px;
+  overflow: hidden; cursor: pointer; background: none; opacity: .7;
+}
+.bo-anh__thu img { width: 100%; height: 100%; object-fit: cover; }
+.bo-anh__thu.dang-chon { border-color: var(--mau-chinh); opacity: 1; }
+
+/* 2 tab Bánh / Phụ kiện */
+.tab-chinh { display: flex; gap: 8px; padding-top: 32px; flex-wrap: wrap; }
+.tab-chinh__nut {
+  flex: 1 1 200px; padding: 14px 16px; border-radius: var(--bo-goc); cursor: pointer;
+  border: 2px solid var(--mau-vien); background: var(--mau-the); color: var(--mau-chu);
+  font: 700 17px var(--font-chu); text-align: center;
+}
+.tab-chinh__nut small { display: block; font-weight: 400; font-size: 12px; color: var(--mau-chu-nhat); }
+.tab-chinh__nut.dang-chon { border-color: var(--mau-chinh); background: var(--mau-chinh); color: #fff; }
+.tab-chinh__nut.dang-chon small { color: rgba(255, 255, 255, .85); }
+.tab-chinh + .muc, .tab-chinh ~ #ban-kem { padding-top: 24px; }
+
+/* Giỏ chia nhóm, nhắc phụ kiện, số tiền cọc */
+.nhom-gio { margin: 14px 0 0; font-size: 14px; color: var(--mau-chu-nhat); }
+.nhac-hoa-qua {
+  margin: 10px 0; padding: 10px 14px; border-radius: 12px; font-size: 14px; line-height: 1.5;
+  background: #fff6d6; color: #6b4e00; border: 1px dashed #f0c64a;
+}
+.coc__so-tien { font-size: 26px; font-weight: 800; color: var(--mau-chinh-dam); margin: 0 0 6px; }
+
+/* Nhắc gửi Zalo cho shop */
+.bao-zalo {
+  margin: 14px 0; padding: 14px; border-radius: var(--bo-goc); text-align: left;
+  background: #e8f4ff; border: 2px solid #0068ff; color: #0b2e5c;
+}
+.bao-zalo p { margin: 0 0 10px; }
+.bao-zalo .nut--chinh { background: #0068ff; border-color: #0068ff; }
+
+/* Hóa đơn cho khách */
+.hoa-don {
+  margin: 16px 0; padding: 18px 16px; text-align: left; color: #2b2321;
+  background: #fff; border: 1px dashed #c9b8ae; border-radius: 12px; font-size: 14px;
+}
+.hoa-don__dau { display: flex; align-items: center; gap: 10px; }
+.hoa-don__logo { width: 48px; height: 48px; object-fit: contain; }
+.hoa-don__tiem { font-size: 17px; display: block; }
+.hoa-don__dau small { color: #7a6a62; }
+.hoa-don__tieu-de { text-align: center; letter-spacing: 2px; font-size: 15px; margin: 14px 0 8px; }
+.hoa-don__tt p, .hoa-don__tong p { display: flex; justify-content: space-between; gap: 12px; margin: 3px 0; }
+.hoa-don__tt span, .hoa-don__tong span { color: #7a6a62; flex: none; }
+.hoa-don__tt b, .hoa-don__tong b { text-align: right; font-weight: 600; }
+.hoa-don__bang { width: 100%; border-collapse: collapse; margin: 12px 0; }
+.hoa-don__bang th { font-size: 12px; color: #7a6a62; text-align: left; border-bottom: 1px solid #e5d9d2; padding: 4px 0; }
+.hoa-don__bang td { padding: 6px 0; border-bottom: 1px dotted #eee2db; vertical-align: top; }
+.hoa-don__bang td small { display: block; color: #9a8a82; font-size: 12px; }
+.hoa-don__bang .giua { text-align: center; width: 40px; }
+.hoa-don__bang .phai { text-align: right; white-space: nowrap; }
+.hoa-don__nhom td { font-weight: 700; padding-top: 10px; border-bottom: none; }
+.hoa-don__tong { border-top: 1px solid #e5d9d2; padding-top: 8px; }
+.hoa-don__dam { font-size: 16px; }
+.hoa-don__dam b, .hoa-don__coc b { font-weight: 800; }
+.hoa-don__coc b { color: #c42c5b; }
+.hoa-don__chan { text-align: center; margin: 12px 0 0; color: #7a6a62; }
+
+/* Khi in / lưu PDF: chỉ in hóa đơn */
+@media print {
+  body * { visibility: hidden !important; }
+  .hoa-don, .hoa-don * { visibility: visible !important; }
+  .hoa-don { position: fixed; left: 0; top: 0; width: 100%; border: none; margin: 0; }
+}
+
+/* Lời cảm ơn sau khi đặt */
+.loi-cam-on {
+  margin: 18px 0 4px; padding: 16px; border-radius: var(--bo-goc); text-align: center;
+  background: #fff0f5; border: 1px solid #ffc9d9; color: #5a2a3c; font-size: 14px; line-height: 1.6;
+}
+.loi-cam-on p { margin: 0 0 8px; }
+.loi-cam-on__tieu-de { font-weight: 800; font-size: 16px; }
+
+/* Nhắc "sót bánh" khi giỏ chỉ có phụ kiện */
+.sot-banh {
+  margin: 10px 0; padding: 14px; border-radius: var(--bo-goc); text-align: left; font-size: 14px; line-height: 1.55;
+  background: #fff0f5; border: 2px dashed #ff8fb1; color: #5a2a3c; font-weight: 400;
+}
+.sot-banh p { margin: 0 0 8px; }
+.sot-banh__tieu-de { font-size: 17px; font-weight: 800; }
 
 /* ================= PHẦN 3 – NÉT RIÊNG ================= */
 /* Nền rắc cốm kẹo */

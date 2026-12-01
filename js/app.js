@@ -43,12 +43,69 @@ function boDau(chu) {
   return chu.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
 }
 
-// Ảnh bánh: có ảnh thì dùng ảnh, chưa có thì hiện emoji minh họa
+// Danh sách ảnh của 1 món. Trường "anh" có thể là:
+//   ""                                   → chưa có ảnh
+//   "anh/a.jpg"                          → 1 ảnh
+//   ["anh/a.jpg", "anh/b.jpg", ...]      → nhiều ảnh (ảnh đầu tiên là ảnh đại diện)
+function dsAnh(mon) {
+  const anh = Array.isArray(mon.anh) ? mon.anh : String(mon.anh || "").split(";");
+  return anh.map((a) => String(a).trim()).filter(Boolean);
+}
+
+// Ảnh đại diện: có ảnh thì dùng ảnh đầu tiên, chưa có thì hiện emoji minh họa
 function htmlAnh(mon, lop) {
-  if (mon.anh) {
-    return `<img class="${lop}" src="${anToan(mon.anh)}" alt="${anToan(mon.ten)}" loading="lazy">`;
+  const anh = dsAnh(mon);
+  if (anh.length) {
+    return `<img class="${lop}" src="${anToan(anh[0])}" alt="${anToan(mon.ten)}" loading="lazy">`;
   }
   return `<div class="${lop} anh-tam" aria-hidden="true">${mon.bieuTuong || "🍰"}</div>`;
+}
+
+// Bộ ảnh trong hộp chi tiết: ảnh lớn + nút trái/phải + ảnh nhỏ bên dưới (vuốt được trên điện thoại)
+function htmlBoAnh(mon) {
+  const anh = dsAnh(mon);
+  if (anh.length <= 1) return htmlAnh(mon, "chi-tiet__anh");
+  return `
+    <div class="bo-anh">
+      <div class="bo-anh__khung" id="khungAnh">
+        <img class="chi-tiet__anh" id="anhLon" src="${anToan(anh[0])}" alt="${anToan(mon.ten)}">
+        <button type="button" class="bo-anh__nut bo-anh__nut--trai" data-buoc="-1" aria-label="Ảnh trước">‹</button>
+        <button type="button" class="bo-anh__nut bo-anh__nut--phai" data-buoc="1" aria-label="Ảnh sau">›</button>
+        <span class="bo-anh__dem" id="demAnh">1/${anh.length}</span>
+      </div>
+      <div class="bo-anh__nho">
+        ${anh.map((a, i) => `
+          <button type="button" class="bo-anh__thu ${i === 0 ? "dang-chon" : ""}" data-vi-tri="${i}" aria-label="Ảnh ${i + 1}">
+            <img src="${anToan(a)}" alt="" loading="lazy">
+          </button>`).join("")}
+      </div>
+    </div>`;
+}
+
+// Gắn thao tác cho bộ ảnh vừa vẽ: bấm nút, bấm ảnh nhỏ, vuốt trái/phải
+function ganBoAnh(mon) {
+  const anh = dsAnh(mon);
+  if (anh.length <= 1) return;
+  let dangXem = 0;
+  const xem = (i) => {
+    dangXem = (i + anh.length) % anh.length;
+    $("anhLon").src = anh[dangXem];
+    $("demAnh").textContent = `${dangXem + 1}/${anh.length}`;
+    document.querySelectorAll(".bo-anh__thu").forEach((n, k) => n.classList.toggle("dang-chon", k === dangXem));
+  };
+  document.querySelectorAll(".bo-anh [data-buoc]").forEach((n) =>
+    n.addEventListener("click", () => xem(dangXem + Number(n.dataset.buoc))));
+  document.querySelectorAll(".bo-anh__thu").forEach((n) =>
+    n.addEventListener("click", () => xem(Number(n.dataset.viTri))));
+  let xBatDau = null;
+  const khung = $("khungAnh");
+  khung.addEventListener("touchstart", (e) => (xBatDau = e.touches[0].clientX), { passive: true });
+  khung.addEventListener("touchend", (e) => {
+    if (xBatDau === null) return;
+    const doi = e.changedTouches[0].clientX - xBatDau;
+    if (Math.abs(doi) > 40) xem(dangXem + (doi < 0 ? 1 : -1));
+    xBatDau = null;
+  });
 }
 
 // Hiện thông báo nhỏ ở góc màn hình trong 2,5 giây
@@ -75,7 +132,7 @@ function dienThongTinTiem() {
   $("ghiChuDatTruoc").textContent =
     `Vui lòng đặt trước ít nhất ${CAU_HINH.soNgayDatTruoc} ngày. ` +
     (CAU_HINH.phanTramCoc > 0
-      ? `Đơn được giữ khi tiệm nhận đủ ${CAU_HINH.phanTramCoc}% tiền cọc.`
+      ? `Đơn được giữ khi tiệm nhận đủ cọc ${CAU_HINH.phanTramCoc}% tiền bánh. Phụ kiện (hoa, hộp quà, nến, thiệp) không tính vào cọc – vui lòng nhắn Zalo để tiệm kiểm tra còn hàng.`
       : "Không cần đặt cọc.");
 
   let lienHe = `<a class="nut nut--chinh" href="tel:${anToan(CAU_HINH.soDienThoai.replace(/\s/g, ""))}">📞 ${anToan(CAU_HINH.soDienThoai)}</a>`;
@@ -137,6 +194,7 @@ function htmlTheBanh(banh) {
     <article class="the" data-id="${banh.id}" tabindex="0" role="button" aria-label="Xem ${anToan(banh.ten)}">
       ${banh.nhan ? `<span class="the__nhan">${anToan(banh.nhan)}</span>` : ""}
       ${htmlAnh(banh, "the__anh")}
+      ${dsAnh(banh).length > 1 ? `<span class="the__so-anh">📷 ${dsAnh(banh).length}</span>` : ""}
       <div class="the__than">
         <h3>${anToan(banh.ten)}</h3>
         <p>${anToan(banh.moTa)}</p>
@@ -157,7 +215,7 @@ function moChiTiet(id) {
 
   $("noiDungChiTiet").innerHTML = `
     <div class="chi-tiet">
-      ${htmlAnh(banh, "chi-tiet__anh")}
+      ${htmlBoAnh(banh)}
       <div>
         <p class="chi-tiet__loai">${anToan(tenLoai)}</p>
         <h2>${anToan(banh.ten)}</h2>
@@ -203,6 +261,7 @@ function moChiTiet(id) {
     $("hopChiTiet").close();
   });
 
+  ganBoAnh(banh);
   $("hopChiTiet").showModal();
 }
 
@@ -228,7 +287,9 @@ function veHangBanKem() {
 
 function themHangBanKem(id) {
   const mon = HANG_BAN_KEM.find((m) => m.id === id);
-  if (mon) themVaoGio({ ma: "kem|" + mon.id, loaiMon: "kem", id: mon.id, ten: mon.ten, chiTiet: "Bán kèm", gia: mon.gia }, 1);
+  if (!mon) return;
+  themVaoGio({ ma: "kem|" + mon.id, loaiMon: "kem", id: mon.id, ten: mon.ten, chiTiet: "Phụ kiện", gia: mon.gia }, 1);
+  if (!coBanhTrongGio()) thongBao(`Đã thêm “${mon.ten}” – nhớ chọn thêm 1 chiếc bánh nhé 🎂`);
 }
 
 /* ---------- 6. GIỎ HÀNG ---------- */
@@ -269,7 +330,7 @@ function dongBoGioVoiMenu() {
     } else {
       const kem = HANG_BAN_KEM.find((k) => k.id === m.id);
       if (!kem) { coThayDoi = true; return false; }
-      [ten, chiTiet, gia] = [kem.ten, "Bán kèm", kem.gia];
+      [ten, chiTiet, gia] = [kem.ten, "Phụ kiện", kem.gia];
     }
     if (m.ten !== ten || m.chiTiet !== chiTiet || m.gia !== gia) {
       Object.assign(m, { ten, chiTiet, gia });
@@ -300,11 +361,42 @@ function doiSoLuong(ma, doi) {
 }
 
 // Tính tạm trên trình duyệt để khách xem trước. Khi có backend, số cuối cùng do backend tính.
+// Tiền cọc CHỈ tính trên tiền bánh. Phụ kiện (hoa, quà – bán kèm) và phí giao không tính vào cọc,
+// vì hoa/quà cần tiệm kiểm tra còn hàng trước.
 function tinhTien() {
-  const tamTinh = gioHang.reduce((tong, m) => tong + m.gia * m.soLuong, 0);
+  const tong = (loai) => gioHang.filter((m) => m.loaiMon === loai).reduce((t, m) => t + m.gia * m.soLuong, 0);
+  const tienBanh = tong("banh");
+  const tienKem = tong("kem");
+  const tamTinh = tienBanh + tienKem;
   const phiGiao = $("hinhThuc").value === "Giao tận nơi" ? CAU_HINH.phiGiaoHang : 0;
-  const tienCoc = Math.round(((tamTinh + phiGiao) * CAU_HINH.phanTramCoc) / 100 / 1000) * 1000; // làm tròn nghìn
-  return { tamTinh, phiGiao, tienCoc };
+  const tienCoc = Math.round((tienBanh * CAU_HINH.phanTramCoc) / 100 / 1000) * 1000; // làm tròn nghìn
+  return { tamTinh, tienBanh, tienKem, phiGiao, tienCoc };
+}
+
+// Phụ kiện chỉ được đặt KÈM bánh: giỏ phải có ít nhất 1 chiếc bánh
+function coBanhTrongGio() {
+  return gioHang.some((m) => m.loaiMon === "banh");
+}
+
+function htmlSotBanh() {
+  return `
+    <div class="sot-banh">
+      <p class="sot-banh__tieu-de">🙈 Úi, bạn sót bánh rồi!</p>
+      <p>Vì ${anToan(CAU_HINH.tenTiem)} là tiệm bánh nên phụ kiện (hoa, hộp quà, nến, thiệp) chỉ đặt kèm khi có
+      ít nhất <b>1 chiếc bánh</b> thôi nè. Bạn chọn thêm một em bánh xinh xinh nhé! 🍰</p>
+      <button type="button" class="nut nut--chinh nut--nho-vien" data-chon-banh>🎂 Chọn bánh ngay</button>
+    </div>`;
+}
+
+// Ô nhắc liên hệ Zalo khi khách có đặt hoa/quà
+function htmlNhacHoaQua(tienKem) {
+  if (!(tienKem > 0)) return "";
+  return `
+    <div class="nhac-hoa-qua">
+      🌸 Bạn có đặt <b>phụ kiện (${dinhDangTien(tienKem)})</b>. Khoản này <b>chưa tính vào tiền cọc</b>.
+      Vui lòng nhắn Zalo cho tiệm để kiểm tra còn hàng nhé!
+      ${CAU_HINH.zalo ? `<a class="nut nut--vien nut--nho-vien" href="https://zalo.me/${anToan(CAU_HINH.zalo)}" target="_blank" rel="noopener">💬 Nhắn Zalo kiểm tra hàng</a>` : ""}
+    </div>`;
 }
 
 function capNhatGio() {
@@ -317,7 +409,8 @@ function capNhatGio() {
     return;
   }
 
-  $("dsGio").innerHTML = gioHang
+  // Giỏ chia 2 nhóm: Bánh / Phụ kiện
+  const htmlNhom = (tieuDe, ds) => ds.length === 0 ? "" : `<h4 class="nhom-gio">${tieuDe}</h4>` + ds
     .map((m) => `
       <div class="dong-gio">
         <div>
@@ -331,12 +424,18 @@ function capNhatGio() {
         </div>
       </div>`)
     .join("");
+  $("dsGio").innerHTML =
+    htmlNhom("🎂 Bánh", gioHang.filter((m) => m.loaiMon === "banh")) +
+    htmlNhom("🌸 Phụ kiện", gioHang.filter((m) => m.loaiMon === "kem"));
 
-  const { tamTinh, phiGiao, tienCoc } = tinhTien();
+  const { tamTinh, tienBanh, tienKem, phiGiao, tienCoc } = tinhTien();
   $("tongTien").innerHTML = `
-    <div><span>Tạm tính</span><b>${dinhDangTien(tamTinh)}</b></div>
+    <div><span>Tiền bánh</span><b>${dinhDangTien(tienBanh)}</b></div>
+    ${tienKem > 0 ? `<div><span>Phụ kiện</span><b>${dinhDangTien(tienKem)}</b></div>` : ""}
     ${phiGiao > 0 ? `<div><span>Phí giao</span><b>${dinhDangTien(phiGiao)}</b></div>` : ""}
-    ${CAU_HINH.phanTramCoc > 0 ? `<div class="tong__coc"><span>Cần cọc ${CAU_HINH.phanTramCoc}%</span><b>${dinhDangTien(tienCoc)}</b></div>` : ""}
+    <div><span>Tổng tạm tính</span><b>${dinhDangTien(tamTinh + phiGiao)}</b></div>
+    ${CAU_HINH.phanTramCoc > 0 && tienBanh > 0 ? `<div class="tong__coc"><span>Cọc ${CAU_HINH.phanTramCoc}% tiền bánh</span><b>${dinhDangTien(tienCoc)}</b></div>` : ""}
+    ${coBanhTrongGio() ? htmlNhacHoaQua(tienKem) : htmlSotBanh()}
     ${trangThaiTiem.ngungNhanDon ? `<p class="loi">${anToan(trangThaiTiem.thongBao || "Tiệm đang tạm ngưng nhận đơn online, vui lòng gọi điện.")}</p>` : ""}`;
   $("formDat").hidden = trangThaiTiem.ngungNhanDon;
 }
@@ -353,11 +452,13 @@ function datNgayToiThieu() {
   if (!o.value) o.value = chuoi;
 }
 
-// Mã đơn khi chưa có backend (có backend thì mã do backend cấp). Dạng DB261201-4821
+// Mã đơn khi chưa có backend (có backend thì mã do backend cấp).
+// Dạng DB261201-143507 = ngày 01/12/26, 14:35 + 2 số ngẫu nhiên → gần như không thể trùng
 function taoMaDonTam() {
   const n = new Date();
-  const yyMMdd = String(n.getFullYear()).slice(2) + String(n.getMonth() + 1).padStart(2, "0") + String(n.getDate()).padStart(2, "0");
-  return "DB" + yyMMdd + "-" + Math.floor(1000 + Math.random() * 9000);
+  const hai = (so) => String(so).padStart(2, "0");
+  const ngay = String(n.getFullYear()).slice(2) + hai(n.getMonth() + 1) + hai(n.getDate());
+  return `DB${ngay}-${hai(n.getHours())}${hai(n.getMinutes())}${hai(Math.floor(Math.random() * 100))}`;
 }
 
 function kiemTraForm(du) {
@@ -371,16 +472,27 @@ function kiemTraForm(du) {
 }
 
 function noiDungDonDangChu(don) {
+  const dong = (don.dongHang || [])
+    .map((m) => `  • ${m.ten} (${m.chiTiet}) x${m.soLuong} = ${dinhDangTien(m.gia * m.soLuong)}`);
   return [
-    `Đơn ${don.maDon} – ${CAU_HINH.tenTiem}`,
+    `🎂 ĐƠN ${don.maDon} – ${CAU_HINH.tenTiem}`,
     `Khách: ${don.hoTen} – ${don.soDienThoai}`,
     `Nhận: ${don.ngayNhan} ${don.gioNhan} – ${don.hinhThuc}${don.diaChiGiao ? " – " + don.diaChiGiao : ""}`,
-    `Món: ${don.monHang}`,
+    dong.length ? `Món:\n${dong.join("\n")}` : `Món: ${don.monHang}`,
     don.chuTrenBanh ? `Chữ trên bánh: ${don.chuTrenBanh}` : "",
     don.ghiChu ? `Ghi chú: ${don.ghiChu}` : "",
-    `Tạm tính: ${dinhDangTien(don.tamTinh + (don.phiGiao || 0))} – Cọc: ${dinhDangTien(don.tienCoc)}`,
+    `Tiền bánh: ${dinhDangTien(don.tienBanh || 0)}` + (don.tienKem > 0 ? ` – Phụ kiện: ${dinhDangTien(don.tienKem)} (nhờ shop kiểm tra còn hàng)` : ""),
+    `Tổng tạm tính: ${dinhDangTien(don.tamTinh + (don.phiGiao || 0))}`,
+    don.tienCoc > 0 ? `Cọc ${don.phanTramCoc}% tiền bánh: ${dinhDangTien(don.tienCoc)} – nội dung CK: ${don.maDon}` : "",
   ].filter(Boolean).join("\n");
 }
+
+// Luồng đặt bánh:
+//   Khách bấm Đặt → kiểm tra thông tin + giá → gửi/lưu đơn
+//     ├─ Thành công → cấp mã đơn → xác nhận + QR cọc → xóa giỏ
+//     └─ Thất bại   → GIỮ giỏ + thông tin, không hiện QR → cho "Gửi lại" hoặc gửi qua Zalo
+// Đơn gửi thất bại được nhớ lại để khi gửi lại vẫn dùng ĐÚNG mã đơn cũ (không sinh đơn trùng).
+let donChoGuiLai = null; // { dauVet, maDon }
 
 async function xuLyDatBanh(e) {
   e.preventDefault();
@@ -389,9 +501,23 @@ async function xuLyDatBanh(e) {
 
   if (du.website) return; // ô bẫy bị điền → bot, bỏ qua
 
+  // 0. Phụ kiện phải đặt kèm ít nhất 1 chiếc bánh
+  if (!coBanhTrongGio()) {
+    $("loiForm").innerHTML = htmlSotBanh();
+    return;
+  }
+
+  // 1. Kiểm tra thông tin
   const loi = kiemTraForm(du);
   $("loiForm").textContent = loi;
   if (loi) return;
+
+  // 2. Kiểm tra giá: đối chiếu giỏ với menu hiện tại
+  if (dongBoGioVoiMenu()) {
+    capNhatGio();
+    $("loiForm").textContent = "Giá hoặc món trong giỏ vừa thay đổi theo menu mới, vui lòng kiểm tra lại rồi bấm Đặt bánh.";
+    return;
+  }
 
   const khach = {
     hoTen: du.hoTen.trim(),
@@ -403,55 +529,68 @@ async function xuLyDatBanh(e) {
     chuTrenBanh: du.chuTrenBanh.trim(),
     ghiChu: du.ghiChu.trim(),
   };
+  const dauVet = JSON.stringify([khach, gioHang]); // để nhận ra khách đang "gửi lại" đúng đơn cũ
 
-  const nut = $("nutDat");
-  nut.disabled = true;
-  nut.textContent = "Đang gửi...";
+  datTrangThaiNut("dang-gui");
 
+  // Chụp lại giỏ + thời điểm đặt để in hóa đơn cho khách
+  const thongTinHoaDon = {
+    dongHang: gioHang.map((m) => ({ ...m })),
+    thoiGianDat: new Date().toLocaleString("vi-VN", { hour12: false }),
+  };
+
+  // 3. Gửi và lưu đơn
   let don = null;
+  let kq;
   if (coBackend()) {
-    const kq = await guiDonDatBanh({
+    kq = await guiDonDatBanh({
       ...khach,
       website: du.website,
       gioHang: gioHang.map((m) => ({ loai: m.loaiMon, id: m.id, viTriCo: m.viTriCo, soLuong: m.soLuong })),
     });
-    if (kq.ok) {
-      don = { ...khach, ...kq, daLuu: true };
-    } else if (!kq.loiMang) {
-      // Lỗi do dữ liệu (hết món, sai ngày...): báo khách sửa, giữ nguyên giỏ.
-      // Nếu menu vừa đổi → tải menu mới và cập nhật giỏ ngay.
+    if (kq.ok) don = { ...khach, ...thongTinHoaDon, ...kq, daLuu: true };
+  } else {
+    const { tamTinh, tienBanh, tienKem, phiGiao, tienCoc } = tinhTien();
+    don = {
+      ...khach,
+      ...thongTinHoaDon,
+      maDon: donChoGuiLai && donChoGuiLai.dauVet === dauVet ? donChoGuiLai.maDon : taoMaDonTam(),
+      monHang: gioHang.map((m) => `${m.ten} (${m.chiTiet}) x${m.soLuong}`).join("; "),
+      tamTinh, tienBanh, tienKem, phiGiao, tienCoc,
+      phanTramCoc: CAU_HINH.phanTramCoc,
+    };
+    if (coNhanDonQuaEmail()) {
+      kq = await guiDonQuaEmail(don);
+      don.daLuu = kq.ok;
+    } else {
+      kq = { ok: true };   // chưa cài nơi nhận đơn: khách tự gửi đơn qua Zalo
+      don.daLuu = false;
+    }
+  }
+
+  // 4a. Thất bại
+  if (!kq.ok) {
+    if (coBackend() && !kq.loiMang) {
+      // Lỗi do dữ liệu (hết món, sai ngày...): tải menu mới nếu có thay đổi, báo khách sửa
       let thongDiep = kq.loi;
       if (await capNhatMenuTuBackend()) {
         veLaiTatCa();
         thongDiep += " Giỏ hàng đã được cập nhật theo menu mới, vui lòng kiểm tra lại rồi đặt.";
       }
       $("loiForm").textContent = thongDiep;
-      nut.disabled = false;
-      nut.textContent = "Đặt bánh";
+      datTrangThaiNut("binh-thuong");
       return;
     }
-  }
-  if (!don) {
-    // Chưa có backend (hoặc mất mạng): tạo đơn trên trình duyệt
-    const { tamTinh, phiGiao, tienCoc } = tinhTien();
-    don = {
-      ...khach,
-      maDon: taoMaDonTam(),
-      monHang: gioHang.map((m) => `${m.ten} (${m.chiTiet}) x${m.soLuong}`).join("; "),
-      tamTinh, phiGiao, tienCoc,
-      phanTramCoc: CAU_HINH.phanTramCoc,
-      daLuu: false,
-    };
-    // Có mã Web3Forms → gửi đơn về email tiệm; không được thì khách gửi qua Zalo
-    if (coNhanDonQuaEmail()) {
-      const kq = await guiDonQuaEmail(don);
-      don.daLuu = kq.ok;
-      if (!kq.ok) console.warn("Gửi email thất bại:", kq.loi);
-    }
+    // Lỗi mạng / dịch vụ: giữ nguyên giỏ + thông tin, cho gửi lại
+    if (don) donChoGuiLai = { dauVet, maDon: don.maDon };
+    baoGuiThatBai(don || { ...khach, maDon: "(chưa có mã)", monHang: gioHang.map((m) => `${m.ten} (${m.chiTiet}) x${m.soLuong}`).join("; "), ...tinhTien(), phanTramCoc: CAU_HINH.phanTramCoc });
+    datTrangThaiNut("gui-lai");
+    return;
   }
 
-  nut.disabled = false;
-  nut.textContent = "Đặt bánh";
+  // 4b. Thành công: xác nhận + QR, xóa giỏ
+  donChoGuiLai = null;
+  datTrangThaiNut("binh-thuong");
   $("hopGio").close();
   hienXacNhan(don);
 
@@ -463,10 +602,95 @@ async function xuLyDatBanh(e) {
   capNhatGio();
 }
 
+function datTrangThaiNut(trangThai) {
+  const nut = $("nutDat");
+  nut.disabled = trangThai === "dang-gui";
+  nut.textContent = { "dang-gui": "Đang gửi...", "gui-lai": "Gửi lại đơn", "binh-thuong": "Đặt bánh" }[trangThai];
+}
+
+// Báo gửi thất bại ngay trong giỏ hàng: giữ giỏ, KHÔNG hiện QR, cho gửi lại hoặc gửi qua Zalo
+function baoGuiThatBai(don) {
+  $("loiForm").innerHTML = `
+    ⚠️ Chưa gửi được đơn tới tiệm (mạng chập chờn hoặc hệ thống bận).
+    Giỏ hàng và thông tin của bạn vẫn được giữ nguyên – bấm <b>Gửi lại đơn</b> để thử lại.
+    ${CAU_HINH.zalo ? `<br>Hoặc <button type="button" class="nut nut--vien nut--nho-vien" id="nutGuiZalo">📋 Sao chép đơn & mở Zalo</button>` : ""}`;
+  const nutZalo = $("nutGuiZalo");
+  if (nutZalo) {
+    nutZalo.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(noiDungDonDangChu(don)); thongBao("Đã sao chép đơn, dán vào Zalo để gửi tiệm"); } catch { /* bỏ qua */ }
+      window.open(`https://zalo.me/${CAU_HINH.zalo}`, "_blank", "noopener");
+    });
+  }
+}
+
+// Hóa đơn cho khách (xem trên máy, lưu PDF hoặc in)
+function htmlHoaDon(don) {
+  const tong = don.tamTinh + (don.phiGiao || 0);
+  const conLai = Math.max(0, tong - (don.tienCoc || 0));
+  const dongMon = (loai, tieuDe) => {
+    const ds = (don.dongHang || []).filter((m) => m.loaiMon === loai);
+    if (!ds.length) return "";
+    return `<tr class="hoa-don__nhom"><td colspan="3">${tieuDe}</td></tr>` + ds.map((m) => `
+      <tr>
+        <td>${anToan(m.ten)}<small>${anToan(m.chiTiet)} · ${dinhDangTien(m.gia)}</small></td>
+        <td class="giua">x${m.soLuong}</td>
+        <td class="phai">${dinhDangTien(m.gia * m.soLuong)}</td>
+      </tr>`).join("");
+  };
+  return `
+    <div class="hoa-don" id="hoaDon">
+      <div class="hoa-don__dau">
+        <img src="anh/logo.png" alt="" class="hoa-don__logo">
+        <div>
+          <b class="hoa-don__tiem">${anToan(CAU_HINH.tenTiem)}</b>
+          <small>${anToan(CAU_HINH.soDienThoai)}${CAU_HINH.diaChi ? " · " + anToan(CAU_HINH.diaChi) : ""}</small>
+        </div>
+      </div>
+      <h3 class="hoa-don__tieu-de">HÓA ĐƠN ĐẶT BÁNH</h3>
+      <div class="hoa-don__tt">
+        <p><span>Mã đơn</span><b>${anToan(don.maDon)}</b></p>
+        <p><span>Ngày đặt</span><b>${anToan(don.thoiGianDat || "")}</b></p>
+        <p><span>Khách</span><b>${anToan(don.hoTen)} – ${anToan(don.soDienThoai)}</b></p>
+        <p><span>Nhận bánh</span><b>${anToan(don.ngayNhan)} ${anToan(don.gioNhan)} · ${anToan(don.hinhThuc)}</b></p>
+        ${don.diaChiGiao ? `<p><span>Địa chỉ</span><b>${anToan(don.diaChiGiao)}</b></p>` : ""}
+        ${don.chuTrenBanh ? `<p><span>Chữ trên bánh</span><b>${anToan(don.chuTrenBanh)}</b></p>` : ""}
+        ${don.ghiChu ? `<p><span>Ghi chú</span><b>${anToan(don.ghiChu)}</b></p>` : ""}
+      </div>
+      <table class="hoa-don__bang">
+        <thead><tr><th>Món</th><th class="giua">SL</th><th class="phai">Thành tiền</th></tr></thead>
+        <tbody>${dongMon("banh", "🎂 Bánh")}${dongMon("kem", "🌸 Phụ kiện")}</tbody>
+      </table>
+      <div class="hoa-don__tong">
+        <p><span>Tiền bánh</span><b>${dinhDangTien(don.tienBanh || 0)}</b></p>
+        ${don.tienKem > 0 ? `<p><span>Phụ kiện <small>(chờ shop kiểm tra còn hàng)</small></span><b>${dinhDangTien(don.tienKem)}</b></p>` : ""}
+        ${don.phiGiao > 0 ? `<p><span>Phí giao</span><b>${dinhDangTien(don.phiGiao)}</b></p>` : ""}
+        <p class="hoa-don__dam"><span>Tổng cộng</span><b>${dinhDangTien(tong)}</b></p>
+        ${don.tienCoc > 0 ? `
+          <p class="hoa-don__coc"><span>Cọc ${don.phanTramCoc}% tiền bánh</span><b>${dinhDangTien(don.tienCoc)}</b></p>
+          <p><span>Còn lại khi nhận bánh</span><b>${dinhDangTien(conLai)}</b></p>` : ""}
+      </div>
+      <p class="hoa-don__chan">Cảm ơn bạn đã đặt bánh tại ${anToan(CAU_HINH.tenTiem)} 💕</p>
+    </div>`;
+}
+
+// Lời cảm ơn cuối màn hình đặt thành công.
+// Muốn đổi lời: thêm vào cau-hinh.js dòng  loiCamOn: "…",  (không có thì dùng lời mặc định dưới đây)
+function htmlLoiCamOn() {
+  const loi = CAU_HINH.loiCamOn ||
+    `${CAU_HINH.tenTiem} là tiệm bánh nhỏ tự mở tại nhà, mỗi chiếc bánh đều được làm thủ công với tất cả sự chăm chút. ` +
+    "Nếu có điều gì chưa chu đáo, bạn vui lòng nhắn Zalo cho tiệm để tiệm kịp sửa và phục vụ bạn tốt hơn nhé!";
+  return `
+    <div class="loi-cam-on">
+      <p class="loi-cam-on__tieu-de">💕 Cảm ơn bạn đã tin tưởng đặt bánh tại ${anToan(CAU_HINH.tenTiem)}!</p>
+      <p>${anToan(loi)}</p>
+      ${CAU_HINH.zalo ? `<a class="nut nut--vien nut--nho-vien" href="https://zalo.me/${anToan(CAU_HINH.zalo)}" target="_blank" rel="noopener">💬 Góp ý cho tiệm qua Zalo</a>` : ""}
+    </div>`;
+}
+
 function hienXacNhan(don) {
   const daLuu = don.daLuu;
   const nh = CAU_HINH.nganHang;
-  const coQR = don.tienCoc > 0 && nh.soTaiKhoan;
+  const coQR = daLuu && don.tienCoc > 0 && nh.soTaiKhoan; // chỉ hiện QR khi tiệm ĐÃ nhận đơn
   const linkQR =
     `https://img.vietqr.io/image/${encodeURIComponent(nh.maNganHang)}-${encodeURIComponent(nh.soTaiKhoan)}-compact2.png` +
     `?amount=${don.tienCoc}&addInfo=${encodeURIComponent(don.maDon)}&accountName=${encodeURIComponent(nh.chuTaiKhoan)}`;
@@ -476,35 +700,56 @@ function hienXacNhan(don) {
       <div class="xac-nhan__icon">${daLuu ? "🎉" : "📝"}</div>
       <h2>${daLuu ? "Đặt bánh thành công!" : "Còn một bước nữa!"}</h2>
       <p>Mã đơn của bạn: <b class="ma-don">${anToan(don.maDon)}</b></p>
-      ${daLuu
-        ? `<p>Tiệm sẽ gọi lại số <b>${anToan(don.soDienThoai)}</b> để xác nhận.${coBackend() ? " Bạn có thể xem trạng thái ở mục “Tra cứu đơn”." : ""}</p>`
-        : `<p>Vui lòng gửi nội dung đơn qua Zalo cho tiệm để hoàn tất.</p>`}
 
-      <p class="nho">Tổng tạm tính: ${dinhDangTien(don.tamTinh + (don.phiGiao || 0))}</p>
       ${don.tienCoc > 0 ? `
         <div class="coc">
-          <p>Tiền cọc ${don.phanTramCoc}%: <b>${dinhDangTien(don.tienCoc)}</b></p>
+          <p>Vui lòng thanh toán cọc <b>${don.phanTramCoc}% tiền bánh</b>:</p>
+          <p class="coc__so-tien">${dinhDangTien(don.tienCoc)}</p>
           ${coQR ? `
             <img src="${linkQR}" alt="Mã QR chuyển khoản cọc" class="coc__qr">
             <p class="nho">${anToan(nh.maNganHang)} · ${anToan(nh.soTaiKhoan)} · ${anToan(nh.chuTaiKhoan)}<br>
             Nội dung chuyển khoản: <b>${anToan(don.maDon)}</b></p>`
-            : `<p class="nho">Tiệm sẽ gửi thông tin chuyển khoản khi gọi xác nhận.</p>`}
+            : `<p class="nho">Tiệm sẽ gửi thông tin chuyển khoản cọc sau khi nhận và xác nhận đơn.</p>`}
         </div>` : ""}
 
+      ${CAU_HINH.zalo ? `
+        <div class="bao-zalo">
+          <p>📣 <b>Bạn vui lòng sao chép đơn và gửi Zalo thông báo cho shop nhé!</b><br>
+          <small>Bấm nút bên dưới: đơn được sao chép sẵn, Zalo của shop sẽ mở ra – bạn chỉ cần dán (giữ ngón tay → Dán) và gửi.</small></p>
+          <button type="button" class="nut nut--chinh nut--rong" id="nutSaoChepZalo">📋 Sao chép đơn &amp; mở Zalo shop</button>
+        </div>` : ""}
+
+      ${htmlNhacHoaQua(don.tienKem)}
+
+      ${htmlHoaDon(don)}
+
       <div class="xac-nhan__nut">
-        <button class="nut nut--vien" id="nutSaoChep">📋 Sao chép đơn</button>
-        ${CAU_HINH.zalo ? `<a class="nut nut--chinh" href="https://zalo.me/${anToan(CAU_HINH.zalo)}" target="_blank" rel="noopener">💬 Gửi qua Zalo</a>` : ""}
+        <button type="button" class="nut nut--vien" id="nutSaoChep">📋 Chỉ sao chép đơn</button>
+        <button type="button" class="nut nut--vien" id="nutInHoaDon">🖨️ Lưu / in hóa đơn</button>
       </div>
+      <p class="nho">Mẹo: chụp màn hình hóa đơn để lưu lại.</p>
+
+      ${htmlLoiCamOn()}
     </div>`;
 
-  $("nutSaoChep").addEventListener("click", async () => {
+  const saoChep = async () => {
     try {
       await navigator.clipboard.writeText(noiDungDonDangChu(don));
-      thongBao("Đã sao chép nội dung đơn");
+      thongBao("Đã sao chép đơn");
+      return true;
     } catch {
-      thongBao("Không sao chép được, vui lòng chụp màn hình");
+      thongBao("Không sao chép được, vui lòng chụp màn hình hóa đơn gửi shop");
+      return false;
     }
-  });
+  };
+  $("nutSaoChep").addEventListener("click", saoChep);
+  if ($("nutSaoChepZalo")) {
+    $("nutSaoChepZalo").addEventListener("click", async () => {
+      await saoChep();
+      window.open(`https://zalo.me/${CAU_HINH.zalo}`, "_blank", "noopener");
+    });
+  }
+  $("nutInHoaDon").addEventListener("click", () => window.print());
 
   $("hopXacNhan").showModal();
 }
@@ -531,6 +776,29 @@ async function xuLyTraCuu(e) {
       <p><span>Nhận bánh</span><b>${anToan(d.ngayNhan)} ${anToan(d.gioNhan)} · ${anToan(d.hinhThuc)}</b></p>
       <p><span>Món</span><b>${anToan(d.monHang)}</b></p>
     </div>`;
+}
+
+/* ---------- 8b. 2 TAB: BÁNH / PHỤ KIỆN ---------- */
+
+function chonTab(tab) {
+  document.querySelectorAll(".tab-chinh__nut").forEach((n) => {
+    const dung = n.dataset.tab === tab;
+    n.classList.toggle("dang-chon", dung);
+    n.setAttribute("aria-selected", dung);
+  });
+  $("banh").hidden = tab !== "banh";
+  $("ban-kem").hidden = tab !== "ban-kem";
+}
+
+function ganTab() {
+  document.querySelectorAll(".tab-chinh__nut").forEach((n) => n.addEventListener("click", () => chonTab(n.dataset.tab)));
+  // Bấm menu "Bánh" / "Phụ kiện" ở đầu trang → mở đúng tab rồi cuộn tới
+  document.querySelectorAll('a[href="#banh"], a[href="#ban-kem"]').forEach((a) =>
+    a.addEventListener("click", (e) => {
+      e.preventDefault();
+      chonTab(a.getAttribute("href").slice(1));
+      document.querySelector(".tab-chinh").scrollIntoView({ behavior: "smooth" });
+    }));
 }
 
 /* ---------- 9. HIỆU ỨNG ---------- */
@@ -652,6 +920,12 @@ function ganSuKien() {
   });
 
   $("formDat").addEventListener("submit", xuLyDatBanh);
+  $("hopGio").addEventListener("click", (e) => {
+    if (!e.target.closest("[data-chon-banh]")) return;
+    $("hopGio").close();
+    chonTab("banh");
+    document.querySelector(".tab-chinh").scrollIntoView({ behavior: "smooth" });
+  });
   $("formTraCuu").addEventListener("submit", xuLyTraCuu);
   $("hinhThuc").addEventListener("change", capNhatGio); // đổi hình thức nhận → tính lại phí giao, cọc
 
@@ -680,6 +954,7 @@ function veLaiTatCa() {
 async function khoiDong() {
   hieuUngCuon();
   ganSuKien();
+  ganTab();
 
   if (!coBackend()) {
     veLaiTatCa(); // dùng menu dự phòng trong du-lieu/banh.js

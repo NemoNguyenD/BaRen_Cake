@@ -12,7 +12,10 @@
      yNghia    : câu chuyện / ý nghĩa của bánh (hiện khi bấm xem chi tiết)
      thanhPhan : danh sách thành phần
      kichCo    : các cỡ bánh và giá (đồng). Chỉ 1 cỡ thì để 1 dòng
-     anh       : đường dẫn ảnh, vd "anh/kem-dau-tay.jpg". Để "" sẽ hiện ảnh minh họa
+     anh       : ảnh bánh. Để "" sẽ hiện ảnh minh họa (emoji).
+                 1 ảnh   : "anh/kem-dau-tay.jpg"
+                 Nhiều ảnh: ["anh/kem-dau-tay-1.jpg", "anh/kem-dau-tay-2.jpg", "anh/kem-dau-tay-3.jpg"]
+                 (ảnh đầu tiên hiện ở thẻ bánh; bấm xem chi tiết sẽ lướt được tất cả ảnh)
      bieuTuong : emoji dùng khi chưa có ảnh
      nhan      : nhãn nhỏ góc thẻ, vd "Bán chạy", "Mới". Để "" nếu không cần
    ============================================================= */

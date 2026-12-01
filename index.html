@@ -16,7 +16,7 @@
   <meta property="og:locale" content="vi_VN">
   <meta property="og:title" content="BaRem cake – Bánh làm tay, nhận đặt online">
   <meta property="og:description" content="Bánh kem sinh nhật, mousse, bánh truyền thống, kèm hoa và hộp quà. Đặt online, cọc nhanh qua mã QR.">
-  <meta property="og:image" content="https://NemoNguyenD.github.io/barem-cake/anh/anh-bia.jpg">
+  <meta property="og:image" content="https://nemonguyend.github.io/barem-cake/anh/anh-bia.jpg">
   <link rel="icon" type="image/png" href="anh/favicon.png">
 
   <!-- Font chữ (hỗ trợ tiếng Việt) -->
@@ -37,7 +37,7 @@
       </a>
       <nav class="menu" id="menu">
         <a href="#banh">Bánh</a>
-        <a href="#ban-kem">Hoa &amp; quà</a>
+        <a href="#ban-kem">Phụ kiện</a>
         <a href="#cach-dat">Cách đặt</a>
         <a href="#tra-cuu" id="menuTraCuu" hidden>Tra cứu đơn</a>
         <a href="#lien-he">Liên hệ</a>
@@ -73,7 +73,13 @@
       </svg>
     </section>
 
-    <!-- ========== DANH SÁCH BÁNH ========== -->
+    <!-- ========== 2 TAB: BÁNH / PHỤ KIỆN ========== -->
+    <div class="khung tab-chinh" role="tablist" aria-label="Chọn bánh hoặc phụ kiện">
+      <button type="button" class="tab-chinh__nut dang-chon" role="tab" data-tab="banh" aria-selected="true">🎂 Bánh</button>
+      <button type="button" class="tab-chinh__nut" role="tab" data-tab="ban-kem" aria-selected="false">🌸 Phụ kiện <small>hoa · hộp quà · nến · thiệp</small></button>
+    </div>
+
+    <!-- ========== TAB BÁNH ========== -->
     <section id="banh" class="muc">
       <div class="khung">
         <h2 class="muc__tieu-de">Các dòng bánh</h2>
@@ -86,11 +92,12 @@
       </div>
     </section>
 
-    <!-- ========== HÀNG BÁN KÈM ========== -->
-    <section id="ban-kem" class="muc muc--nen">
+    <!-- ========== TAB PHỤ KIỆN (ẩn cho tới khi chọn tab) ========== -->
+    <section id="ban-kem" class="muc muc--nen" hidden>
       <div class="khung">
-        <h2 class="muc__tieu-de">Hoa &amp; quà tặng kèm</h2>
+        <h2 class="muc__tieu-de">Phụ kiện: hoa &amp; quà tặng</h2>
         <p class="muc__phu">Thêm hoa, hộp quà, nến, thiệp để món quà trọn vẹn hơn.</p>
+        <p class="nhac-hoa-qua">🌸 Phụ kiện <b>không tính vào tiền cọc</b>. Khi đặt kèm, vui lòng <b>nhắn Zalo cho tiệm</b> để kiểm tra còn hàng nhé!</p>
         <div class="luoi luoi--nho" id="luoiBanKem"></div>
       </div>
     </section>
@@ -100,9 +107,9 @@
       <div class="khung">
         <h2 class="muc__tieu-de">Cách đặt bánh</h2>
         <ol class="buoc">
-          <li><b>Chọn bánh</b> và cỡ bánh, thêm hoa / quà nếu muốn.</li>
+          <li><b>Chọn bánh</b> và cỡ bánh ở tab Bánh; muốn tặng kèm thì chọn thêm ở tab <b>Phụ kiện</b>.</li>
           <li><b>Điền thông tin</b> nhận bánh trong giỏ hàng và bấm “Đặt bánh”.</li>
-          <li><b>Chuyển khoản cọc <span class="phan-tram-coc"></span></b> theo mã QR. Tiệm sẽ gọi lại xác nhận.</li>
+          <li><b>Chuyển khoản cọc <span class="phan-tram-coc"></span> tiền bánh</b> theo mã QR. Đặt kèm phụ kiện: nhắn Zalo để tiệm kiểm tra còn hàng. Tiệm sẽ gọi lại xác nhận.</li>
         </ol>
         <p class="ghi-chu" id="ghiChuDatTruoc"></p>
       </div>
@@ -193,8 +200,6 @@
 
   <div class="thong-bao" id="thongBao" role="status"></div>
 
-    <button class="chon-giao-dien__mo" id="nutGiaoDien" aria-label="Chọn phong cách giao diện" title="Chọn phong cách">🎨</button>
-  </div>
 
   <!-- Thứ tự quan trọng: cấu hình → menu dự phòng → kết nối backend → chương trình -->
   <script src="cau-hinh.js"></script>
