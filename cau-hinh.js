@@ -36,7 +36,7 @@ const CAU_HINH = {
   //               đơn được lưu vào Sheet; khách tra cứu được đơn.
   // Khi để "":    web dùng menu trong du-lieu/banh.js, đơn KHÔNG được lưu,
   //               khách được nhắc gửi đơn qua Zalo.
-  linkBackend: "",
+  linkBackend: "https://script.google.com/macros/s/AKfycbwveB9q_KORxyQ8WM2Nv6qrpLB7oCZT7knnqXZWpulGb6NEwpAGPrsEK-X2gs3Ssj6E/exec",
 
   // ----- Nhận đơn qua EMAIL bằng Web3Forms (dùng khi CHƯA có backend Google Sheet) -----
   // Vào https://web3forms.com → nhập email của tiệm → bấm "Create Access Key"
