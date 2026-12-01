@@ -40,7 +40,7 @@ const DANH_SACH_BANH = [
       { ten: "16 cm (4–6 người)", gia: 350000 },
       { ten: "20 cm (8–10 người)", gia: 480000 },
     ],
-    anh: "",
+    anh: ["anh/kem-dau-tay-1.jpg", "anh/kem-dau-tay-2.jpg"],   // ảnh mẫu để thử – thay bằng ảnh thật
     bieuTuong: "🍓",
     nhan: "Bán chạy",
   },
@@ -55,7 +55,7 @@ const DANH_SACH_BANH = [
       { ten: "16 cm (4–6 người)", gia: 380000 },
       { ten: "20 cm (8–10 người)", gia: 520000 },
     ],
-    anh: "",
+    anh: ["anh/kem-socola-1.jpg", "anh/kem-socola-2.jpg"],     // ảnh mẫu để thử
     bieuTuong: "🍫",
     nhan: "",
   },
@@ -85,7 +85,7 @@ const DANH_SACH_BANH = [
       { ten: "16 cm", gia: 320000 },
       { ten: "Hộp 4 cốc nhỏ", gia: 160000 },
     ],
-    anh: "",
+    anh: ["anh/mousse-chanh-day-1.jpg", "anh/mousse-chanh-day-2.jpg"], // ảnh mẫu để thử
     bieuTuong: "💛",
     nhan: "",
   },
@@ -169,9 +169,17 @@ const DANH_SACH_BANH = [
 /* Hàng bán kèm: hoa, hộp quà, nến, thiệp...
    Mỗi món chỉ có 1 giá (gia). */
 const HANG_BAN_KEM = [
-  { id: "bo-hoa-hong",  ten: "Bó hoa hồng mini (5 bông)", gia: 150000, moTa: "Hoa hồng tươi gói giấy Hàn Quốc", bieuTuong: "🌹", anh: "" },
-  { id: "hop-hoa-sap",  ten: "Hộp hoa sáp thơm",          gia: 220000, moTa: "Giữ được lâu, kèm thiệp nhỏ",     bieuTuong: "💐", anh: "" },
-  { id: "hop-qua",      ten: "Hộp quà cao cấp",          gia: 60000,  moTa: "Hộp cứng có nơ, đựng vừa bánh 16 cm", bieuTuong: "🎁", anh: "" },
-  { id: "nen-so",       ten: "Nến số",                    gia: 15000,  moTa: "Ghi số tuổi ở phần ghi chú",       bieuTuong: "🕯️", anh: "" },
-  { id: "thiep",        ten: "Thiệp viết tay",            gia: 20000,  moTa: "Ghi lời chúc ở phần ghi chú",      bieuTuong: "💌", anh: "" },
+  // --- Hoa ---
+  { id: "bo-hoa-hong",     ten: "Bó hoa hồng mini (5 bông)",  gia: 150000, moTa: "Hoa hồng tươi gói giấy Hàn Quốc",        bieuTuong: "🌹", anh: "" },
+  { id: "bo-hong-do-10",   ten: "Bó hồng đỏ 10 bông",         gia: 280000, moTa: "Hồng đỏ Đà Lạt, kèm thiệp nhỏ",           bieuTuong: "🌹", anh: "" },
+  { id: "bo-baby-trang",   ten: "Bó hoa baby trắng",          gia: 180000, moTa: "Baby trắng nhẹ nhàng, gói giấy kraft",    bieuTuong: "🤍", anh: "" },
+  { id: "bo-huong-duong",  ten: "Bó hướng dương 3 bông",      gia: 200000, moTa: "Rực rỡ, hợp mừng tốt nghiệp, khai trương", bieuTuong: "🌻", anh: "" },
+  { id: "bo-tulip",        ten: "Bó tulip 5 bông",            gia: 350000, moTa: "Tulip nhập, màu theo mùa",                bieuTuong: "🌷", anh: "" },
+  { id: "gio-cam-tu-cau",  ten: "Giỏ hoa cẩm tú cầu",         gia: 320000, moTa: "Giỏ mây nhỏ, cẩm tú cầu xanh hoặc hồng",  bieuTuong: "💠", anh: "" },
+  { id: "bo-cuc-hoa-mi",   ten: "Bó cúc họa mi",              gia: 160000, moTa: "Theo mùa (tháng 11–12)",                  bieuTuong: "🌼", anh: "" },
+  { id: "hop-hoa-sap",     ten: "Hộp hoa sáp thơm",           gia: 220000, moTa: "Giữ được lâu, kèm thiệp nhỏ",             bieuTuong: "💐", anh: "" },
+  // --- Quà & đồ dùng ---
+  { id: "hop-qua",         ten: "Hộp quà cao cấp",            gia: 60000,  moTa: "Hộp cứng có nơ, đựng vừa bánh 16 cm",     bieuTuong: "🎁", anh: "" },
+  { id: "nen-so",          ten: "Nến số",                     gia: 15000,  moTa: "Ghi số tuổi ở phần ghi chú",              bieuTuong: "🕯️", anh: "" },
+  { id: "thiep",           ten: "Thiệp viết tay",             gia: 20000,  moTa: "Ghi lời chúc ở phần ghi chú",             bieuTuong: "💌", anh: "" },
 ];

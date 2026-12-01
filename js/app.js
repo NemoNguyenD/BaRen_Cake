@@ -701,6 +701,10 @@ function hienXacNhan(don) {
       <h2>${daLuu ? "Đặt bánh thành công!" : "Còn một bước nữa!"}</h2>
       <p>Mã đơn của bạn: <b class="ma-don">${anToan(don.maDon)}</b></p>
 
+      ${htmlLoiCamOn()}
+
+      <button type="button" class="nut nut--vien nut--nho-vien" id="nutXemHoaDon">📄 Xem hóa đơn ⬇</button>
+
       ${don.tienCoc > 0 ? `
         <div class="coc">
           <p>Vui lòng thanh toán cọc <b>${don.phanTramCoc}% tiền bánh</b>:</p>
@@ -728,8 +732,6 @@ function hienXacNhan(don) {
         <button type="button" class="nut nut--vien" id="nutInHoaDon">🖨️ Lưu / in hóa đơn</button>
       </div>
       <p class="nho">Mẹo: chụp màn hình hóa đơn để lưu lại.</p>
-
-      ${htmlLoiCamOn()}
     </div>`;
 
   const saoChep = async () => {
@@ -750,8 +752,10 @@ function hienXacNhan(don) {
     });
   }
   $("nutInHoaDon").addEventListener("click", () => window.print());
+  $("nutXemHoaDon").addEventListener("click", () => $("hoaDon").scrollIntoView({ behavior: "smooth", block: "start" }));
 
   $("hopXacNhan").showModal();
+  $("hopXacNhan").scrollTop = 0; // luôn mở từ đầu khung
 }
 
 /* ---------- 8. TRA CỨU ĐƠN ---------- */

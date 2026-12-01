@@ -167,6 +167,7 @@ a { color: inherit; }
 /* ---------- Hộp nổi (dialog) ---------- */
 .hop {
   width: min(100% - 24px, 760px); max-height: calc(100dvh - 24px);
+  overflow-y: auto; overscroll-behavior: contain;
   border: none; border-radius: var(--bo-goc); padding: 24px 20px;
   background: var(--mau-nen); color: var(--mau-chu); box-shadow: 0 20px 60px rgba(0,0,0,.25);
 }
