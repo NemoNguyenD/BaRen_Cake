@@ -465,3 +465,30 @@ body {
   .mo-dau__trong { grid-template-columns: 1fr; }
   .mo-dau__hinh { font-size: 150px; }
 }
+
+/* Logo ở phần mở đầu: nền trắng của ảnh hòa vào nền hồng (không cần cắt ảnh) */
+.mo-dau__logo {
+  width: 200px; height: 200px; object-fit: contain; margin: 0 auto;
+  mix-blend-mode: multiply; animation: none;
+}
+.mo-dau__hinh:has(.mo-dau__logo) { font-size: 0; }    /* bỏ cỡ chữ to dành cho emoji cũ */
+
+/* Điện thoại: phần mở đầu gọn lại */
+@media (max-width: 719px) {
+  .mo-dau { padding: 16px 0 44px; }
+  .mo-dau__trong { gap: 6px; }
+  .mo-dau__logo { width: 132px; height: 132px; }
+  .mo-dau h1 { font-size: 26px; margin: 0; }
+  .mo-dau__khau-hieu { font-size: 14px; margin: 0; max-width: 26em; }
+  .mo-dau__nut { margin-top: 10px; gap: 8px; }
+  .mo-dau__nut .nut { padding: 8px 16px; font-size: 14px; }
+  .bay { font-size: 22px; }
+  .bay--1 { left: -34px; top: 8px; }
+  .bay--2 { right: -34px; top: 0; }
+  .bay--3 { left: -26px; bottom: 6px; }
+  .bay--4 { right: -28px; bottom: 10px; }
+  .song { height: 28px; }
+  .tab-chinh { padding-top: 12px; }
+  .tab-chinh__nut { padding: 10px 12px; font-size: 16px; }
+  .muc { padding: 28px 0; }
+}
