@@ -406,6 +406,24 @@ a { color: inherit; }
 @media (max-width: 360px) { .form__2cot { grid-template-columns: 1fr; } }
 .hop--gio { padding-left: 16px; padding-right: 16px; }
 
+/* Nút xem lại đơn vừa đặt (thanh đầu trang) */
+.nut-don {
+  margin-left: auto; width: 42px; height: 42px; border-radius: 50%; cursor: pointer; font-size: 20px;
+  background: var(--mau-the); border: 1px solid var(--mau-vien);
+}
+.nut-don:not([hidden]) + .nut-gio { margin-left: 8px; }
+
+/* Ô chép tay nội dung đơn (khi trình duyệt chặn sao chép tự động) */
+.chep-tay {
+  margin: 14px 0; padding: 14px; border-radius: 14px; text-align: left; font-size: 14px;
+  background: #fffbea; border: 2px dashed #f0c64a; color: #5b4500;
+}
+.chep-tay p { margin: 0 0 8px; }
+.chep-tay textarea {
+  width: 100%; font: 14px/1.5 var(--font-chu); padding: 10px; border-radius: 10px;
+  border: 1px solid #e9d38a; background: #fff; color: #2b2321; margin-bottom: 8px; -webkit-user-select: text; user-select: text;
+}
+
 /* ================= PHẦN 3 – NÉT RIÊNG ================= */
 /* Nền rắc cốm kẹo */
 body {

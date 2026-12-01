@@ -4,6 +4,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Bảo mật: trang chỉ chạy code của chính web, chỉ gửi dữ liệu tới Web3Forms / Google Apps Script,
+       ảnh lấy từ web hoặc link https (ảnh bánh, QR VietQR). Thêm dịch vụ mới thì phải khai báo ở đây. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://api.web3forms.com https://script.google.com https://script.googleusercontent.com; base-uri 'self'; form-action 'self'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>BaRem cake</title>
   <meta name="description" content="Bánh làm tay – đặt bánh sinh nhật, mousse, bánh truyền thống, kèm hoa và hộp quà.">
   <meta name="theme-color" content="#ff5c8a">
@@ -24,7 +28,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/style.css?v=20261201g">
+  <link rel="stylesheet" href="css/style.css?v=20261201i">
 </head>
 <body>
 
@@ -42,6 +46,7 @@
         <a href="#tra-cuu" id="menuTraCuu" hidden>Tra cứu đơn</a>
         <a href="#lien-he">Liên hệ</a>
       </nav>
+      <button class="nut-don" id="nutDonVuaDat" hidden aria-label="Xem lại đơn vừa đặt" title="Đơn vừa đặt">🧾</button>
       <button class="nut-gio" id="nutMoGio" aria-label="Mở giỏ hàng">
         🛒 <span class="nut-gio__chu">Giỏ hàng</span>
         <span class="nut-gio__so" id="soLuongGio">0</span>
@@ -97,7 +102,7 @@
       <div class="khung">
         <h2 class="muc__tieu-de">Phụ kiện: hoa &amp; quà tặng</h2>
         <p class="muc__phu">Thêm hoa, hộp quà, nến, thiệp để món quà trọn vẹn hơn.</p>
-        <p class="nhac-hoa-qua">🌸 Phụ kiện <b>không tính vào tiền cọc</b>. Khi đặt kèm, vui lòng <b>nhắn Zalo cho tiệm</b> để kiểm tra còn hàng nhé!</p>
+        <p class="nhac-hoa-qua">🌸 Phụ kiện <b>không tính vào tiền cọc</b>. Khi đặt kèm, vui lòng <b>nhắn Zalo cho Rem</b> để kiểm tra còn hàng nhé!</p>
         <div class="luoi luoi--nho" id="luoiBanKem"></div>
       </div>
     </section>
@@ -109,7 +114,7 @@
         <ol class="buoc">
           <li><b>Chọn bánh</b> và cỡ bánh ở tab Bánh; muốn tặng kèm thì chọn thêm ở tab <b>Phụ kiện</b>.</li>
           <li><b>Điền thông tin</b> nhận bánh trong giỏ hàng và bấm “Đặt bánh”.</li>
-          <li><b>Chuyển khoản cọc <span class="phan-tram-coc"></span> tiền bánh</b> theo mã QR. Đặt kèm phụ kiện: nhắn Zalo để tiệm kiểm tra còn hàng. Tiệm sẽ gọi lại xác nhận.</li>
+          <li><b>Chuyển khoản cọc <span class="phan-tram-coc"></span> tiền bánh</b> theo mã QR. Đặt kèm phụ kiện: nhắn Zalo để Rem kiểm tra còn hàng. Rem sẽ gọi lại xác nhận.</li>
         </ol>
         <p class="ghi-chu" id="ghiChuDatTruoc"></p>
       </div>
@@ -157,17 +162,17 @@
     <form id="formDat" class="form" novalidate>
       <h3>Thông tin nhận bánh</h3>
       <label>Họ tên *
-        <input name="hoTen" required autocomplete="name">
+        <input name="hoTen" required autocomplete="name" maxlength="50">
       </label>
       <label>Số điện thoại *
-        <input name="soDienThoai" type="tel" required autocomplete="tel" placeholder="VD: 0912345678">
+        <input name="soDienThoai" type="tel" required autocomplete="tel" placeholder="VD: 0912345678" maxlength="15">
       </label>
       <div class="form__2cot">
         <label>Ngày nhận *
           <input name="ngayNhan" type="date" required>
         </label>
         <label>Giờ nhận *
-          <input name="gioNhan" type="time" required>
+          <input name="gioNhan" type="time" required step="900">
         </label>
       </div>
       <label>Hình thức nhận *
@@ -177,13 +182,13 @@
         </select>
       </label>
       <label id="oDiaChi" hidden>Địa chỉ giao *
-        <input name="diaChiGiao" autocomplete="street-address">
+        <input name="diaChiGiao" autocomplete="street-address" maxlength="200">
       </label>
       <label>Chữ viết trên bánh
         <input name="chuTrenBanh" maxlength="60" placeholder="VD: Happy Birthday Mẹ">
       </label>
       <label>Ghi chú
-        <textarea name="ghiChu" rows="2" placeholder="Số tuổi cho nến, lời chúc trên thiệp, dị ứng..."></textarea>
+        <textarea name="ghiChu" rows="2" maxlength="300" placeholder="Số tuổi cho nến, lời chúc trên thiệp, dị ứng..."></textarea>
       </label>
       <!-- Ô bẫy chống spam: người dùng không thấy, bot hay điền vào -->
       <input name="website" class="an" tabindex="-1" autocomplete="off">
@@ -203,9 +208,9 @@
 
   <!-- Thứ tự quan trọng: cấu hình → menu dự phòng → kết nối backend → chương trình.
        ?v=… là số phiên bản: mỗi lần cập nhật file, đổi số này để trình duyệt khách tải bản mới. -->
-  <script src="cau-hinh.js?v=20261201g"></script>
-  <script src="du-lieu/banh.js?v=20261201g"></script>
-  <script src="js/ket-noi-backend.js?v=20261201g"></script>
-  <script src="js/app.js?v=20261201g"></script>
+  <script src="cau-hinh.js?v=20261201i"></script>
+  <script src="du-lieu/banh.js?v=20261201i"></script>
+  <script src="js/ket-noi-backend.js?v=20261201i"></script>
+  <script src="js/app.js?v=20261201i"></script>
 </body>
 </html>

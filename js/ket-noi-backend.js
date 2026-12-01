@@ -64,13 +64,14 @@ async function guiDonQuaEmail(don) {
   const tien = (so) => Number(so || 0).toLocaleString("vi-VN") + "đ";
   const duLieu = {
     access_key: CAU_HINH.web3formsKey,
-    subject: `🎂 Đơn mới ${don.maDon} – ${don.hoTen} – nhận ${don.ngayNhan}`,
+    subject: `🎂 Đơn mới ${don.maDon} – ${don.hoTen} – nhận ${dinhDangNgayVN(don.ngayNhan)} ${don.gioNhan}`,
     from_name: CAU_HINH.tenTiem,
     botcheck: "", // ô chống bot của Web3Forms
     "Mã đơn": don.maDon,
     "Khách": don.hoTen,
     "Số điện thoại": don.soDienThoai,
-    "Ngày nhận": `${don.ngayNhan} ${don.gioNhan}`,
+    "Ngày đặt": don.thoiGianDat || "",
+    "Ngày nhận": `${dinhDangNgayVN(don.ngayNhan)} ${don.gioNhan}`,
     "Hình thức": don.hinhThuc + (don.diaChiGiao ? ` – ${don.diaChiGiao}` : ""),
     "Món": don.monHang,
     "Chữ trên bánh": don.chuTrenBanh || "—",
