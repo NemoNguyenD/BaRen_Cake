@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<!-- Mẫu 1: Hồng ngộ nghĩnh – hồng tươi + vàng chanh, nền rắc cốm kẹo, bánh nhún nhảy, chữ tròn vui nhộn -->
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BaRem cake</title>
+  <meta name="description" content="Bánh làm tay – đặt bánh sinh nhật, mousse, bánh truyền thống, kèm hoa và hộp quà.">
+  <meta name="theme-color" content="#ff5c8a">
+
+  <!-- Thẻ chia sẻ: tiêu đề, mô tả, ảnh hiện ra khi gửi link qua Zalo / Facebook.
+       Zalo/Facebook không đọc cau-hinh.js nên tên tiệm phải sửa trực tiếp ở đây.
+       og:image phải là link đầy đủ: sau khi có link GitHub Pages, đổi thành
+       https://<tên-tài-khoản>.github.io/<tên-repo>/anh/anh-bia.jpg  (ảnh 1200×630) -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:title" content="BaRem cake – Bánh làm tay, nhận đặt online">
+  <meta property="og:description" content="Bánh kem sinh nhật, mousse, bánh truyền thống, kèm hoa và hộp quà. Đặt online, cọc nhanh qua mã QR.">
+  <meta property="og:image" content="anh/anh-bia.jpg">
+  <link rel="icon" type="image/png" href="anh/favicon.png">
+
+  <!-- Font chữ (hỗ trợ tiếng Việt) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ========== THANH ĐẦU TRANG ========== -->
+  <header class="dau-trang">
+    <div class="khung dau-trang__trong">
+      <a href="#" class="logo">
+        <img src="anh/logo.png" alt="" class="logo__anh" width="44" height="44">
+        <span data-ten-tiem>BaRem cake</span>
+      </a>
+      <nav class="menu" id="menu">
+        <a href="#banh">Bánh</a>
+        <a href="#ban-kem">Hoa &amp; quà</a>
+        <a href="#cach-dat">Cách đặt</a>
+        <a href="#tra-cuu" id="menuTraCuu" hidden>Tra cứu đơn</a>
+        <a href="#lien-he">Liên hệ</a>
+      </nav>
+      <button class="nut-gio" id="nutMoGio" aria-label="Mở giỏ hàng">
+        🛒 <span class="nut-gio__chu">Giỏ hàng</span>
+        <span class="nut-gio__so" id="soLuongGio">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ========== GIỚI THIỆU ========== -->
+    <section class="mo-dau">
+      <div class="khung mo-dau__trong">
+        <div class="mo-dau__hinh" aria-hidden="true">
+          🎂
+          <span class="bay bay--1">🍓</span>
+          <span class="bay bay--2">🧁</span>
+          <span class="bay bay--3">🍬</span>
+          <span class="bay bay--4">🌸</span>
+        </div>
+        <h1 data-ten-tiem>BaRem cake</h1>
+        <p class="mo-dau__khau-hieu" id="khauHieu"></p>
+          <div class="mo-dau__nut">
+            <a href="#banh" class="nut nut--chinh">Chọn bánh ngay 🍰</a>
+            <a href="#cach-dat" class="nut nut--vien">Cách đặt bánh</a>
+          </div>
+      </div>
+      <!-- Đường lượn sóng nối sang phần dưới -->
+      <svg class="song" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,30 C240,60 480,0 720,30 C960,60 1200,0 1440,30 L1440,60 L0,60 Z"/>
+      </svg>
+    </section>
+
+    <!-- ========== DANH SÁCH BÁNH ========== -->
+    <section id="banh" class="muc">
+      <div class="khung">
+        <h2 class="muc__tieu-de">Các dòng bánh</h2>
+        <div class="bo-loc">
+          <input type="search" id="oTimKiem" class="o-tim" placeholder="Tìm bánh, ví dụ: dâu, socola, ít đường...">
+          <div class="the-loai" id="theLoai"><!-- nút loại bánh do JS tạo --></div>
+        </div>
+        <div class="luoi" id="luoiBanh"><!-- thẻ bánh do JS tạo --></div>
+        <p class="trong" id="khongCoKetQua" hidden>Không tìm thấy bánh phù hợp.</p>
+      </div>
+    </section>
+
+    <!-- ========== HÀNG BÁN KÈM ========== -->
+    <section id="ban-kem" class="muc muc--nen">
+      <div class="khung">
+        <h2 class="muc__tieu-de">Hoa &amp; quà tặng kèm</h2>
+        <p class="muc__phu">Thêm hoa, hộp quà, nến, thiệp để món quà trọn vẹn hơn.</p>
+        <div class="luoi luoi--nho" id="luoiBanKem"></div>
+      </div>
+    </section>
+
+    <!-- ========== CÁCH ĐẶT ========== -->
+    <section id="cach-dat" class="muc">
+      <div class="khung">
+        <h2 class="muc__tieu-de">Cách đặt bánh</h2>
+        <ol class="buoc">
+          <li><b>Chọn bánh</b> và cỡ bánh, thêm hoa / quà nếu muốn.</li>
+          <li><b>Điền thông tin</b> nhận bánh trong giỏ hàng và bấm “Đặt bánh”.</li>
+          <li><b>Chuyển khoản cọc <span class="phan-tram-coc"></span></b> theo mã QR. Tiệm sẽ gọi lại xác nhận.</li>
+        </ol>
+        <p class="ghi-chu" id="ghiChuDatTruoc"></p>
+      </div>
+    </section>
+    <!-- ========== TRA CỨU ĐƠN (chỉ hiện khi đã nối backend) ========== -->
+    <section id="tra-cuu" class="muc muc--nen" hidden>
+      <div class="khung">
+        <h2 class="muc__tieu-de">Tra cứu đơn</h2>
+        <p class="muc__phu">Nhập mã đơn và 4 số cuối điện thoại để xem trạng thái đơn.</p>
+        <form id="formTraCuu" class="tra-cuu" novalidate>
+          <input name="maDon" placeholder="Mã đơn, vd DB261201-001" required autocomplete="off">
+          <input name="sdt4" inputmode="numeric" maxlength="4" placeholder="4 số cuối SĐT" required>
+          <button type="submit" class="nut nut--chinh">Tra cứu</button>
+        </form>
+        <div id="ketQuaTraCuu"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========== CHÂN TRANG / LIÊN HỆ ========== -->
+  <footer id="lien-he" class="chan-trang">
+    <div class="khung chan-trang__trong">
+      <div>
+        <p class="logo" data-ten-tiem>BaRem cake</p>
+        <p id="diaChi"></p>
+        <p id="gioMoCua"></p>
+      </div>
+      <div class="chan-trang__lien-he" id="lienHe"></div>
+    </div>
+  </footer>
+
+  <!-- ========== HỘP CHI TIẾT BÁNH ========== -->
+  <dialog class="hop" id="hopChiTiet">
+    <button class="hop__dong" data-dong aria-label="Đóng">✕</button>
+    <div id="noiDungChiTiet"></div>
+  </dialog>
+
+  <!-- ========== GIỎ HÀNG + FORM ĐẶT ========== -->
+  <dialog class="hop hop--gio" id="hopGio">
+    <button class="hop__dong" data-dong aria-label="Đóng">✕</button>
+    <h2>Giỏ hàng</h2>
+    <div id="dsGio"></div>
+    <div class="tong" id="tongTien"></div>
+
+    <form id="formDat" class="form" novalidate>
+      <h3>Thông tin nhận bánh</h3>
+      <label>Họ tên *
+        <input name="hoTen" required autocomplete="name">
+      </label>
+      <label>Số điện thoại *
+        <input name="soDienThoai" type="tel" required autocomplete="tel" placeholder="VD: 0912345678">
+      </label>
+      <div class="form__2cot">
+        <label>Ngày nhận *
+          <input name="ngayNhan" type="date" required>
+        </label>
+        <label>Giờ nhận *
+          <input name="gioNhan" type="time" required>
+        </label>
+      </div>
+      <label>Hình thức nhận *
+        <select name="hinhThuc" id="hinhThuc">
+          <option value="Lấy tại tiệm">Lấy tại tiệm</option>
+          <option value="Giao tận nơi">Giao tận nơi</option>
+        </select>
+      </label>
+      <label id="oDiaChi" hidden>Địa chỉ giao *
+        <input name="diaChiGiao" autocomplete="street-address">
+      </label>
+      <label>Chữ viết trên bánh
+        <input name="chuTrenBanh" maxlength="60" placeholder="VD: Happy Birthday Mẹ">
+      </label>
+      <label>Ghi chú
+        <textarea name="ghiChu" rows="2" placeholder="Số tuổi cho nến, lời chúc trên thiệp, dị ứng..."></textarea>
+      </label>
+      <!-- Ô bẫy chống spam: người dùng không thấy, bot hay điền vào -->
+      <input name="website" class="an" tabindex="-1" autocomplete="off">
+      <p class="loi" id="loiForm" role="alert"></p>
+      <button type="submit" class="nut nut--chinh nut--rong" id="nutDat">Đặt bánh</button>
+    </form>
+  </dialog>
+
+  <!-- ========== XÁC NHẬN ĐẶT THÀNH CÔNG ========== -->
+  <dialog class="hop" id="hopXacNhan">
+    <button class="hop__dong" data-dong aria-label="Đóng">✕</button>
+    <div id="noiDungXacNhan"></div>
+  </dialog>
+
+  <div class="thong-bao" id="thongBao" role="status"></div>
+
+    <button class="chon-giao-dien__mo" id="nutGiaoDien" aria-label="Chọn phong cách giao diện" title="Chọn phong cách">🎨</button>
+  </div>
+
+  <!-- Thứ tự quan trọng: cấu hình → menu dự phòng → kết nối backend → chương trình -->
+  <script src="cau-hinh.js"></script>
+  <script src="du-lieu/banh.js"></script>
+  <script src="js/ket-noi-backend.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

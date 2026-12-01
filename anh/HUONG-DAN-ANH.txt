@@ -1,0 +1,4 @@
+Bỏ ảnh bánh vào thư mục này.
+- Nên dùng ảnh ngang, tỉ lệ 4:3, dung lượng dưới 300KB (.jpg hoặc .webp).
+- Tên file viết thường, không dấu, không cách. Ví dụ: kem-dau-tay.jpg
+- Khai báo trong du-lieu/banh.js:  anh: "anh/kem-dau-tay.jpg",

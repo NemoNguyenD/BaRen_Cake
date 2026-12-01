@@ -1,0 +1,47 @@
+/* =============================================================
+   CẤU HÌNH TIỆM BÁNH
+   -------------------------------------------------------------
+   Đây là file bạn sửa nhiều nhất. Chỉ cần đổi giá trị bên phải
+   dấu hai chấm, giữ nguyên dấu ngoặc kép "" và dấu phẩy cuối dòng.
+   ============================================================= */
+
+const CAU_HINH = {
+  // ----- Thông tin tiệm -----
+  tenTiem: "BaRem cake",
+  khauHieu: "Bánh làm tay mỗi ngày – ngọt vừa, thơm lâu, đẹp như lời chúc",
+  soDienThoai: "0356650719",
+  zalo: "0356650719",          // số Zalo, viết liền không cách
+  facebook: "",                 // link trang Facebook, để "" nếu chưa có
+  diaChi: "200/2 Vĩnh Hưng",
+  gioMoCua: "8:00 – 20:00 mỗi ngày",
+
+  // ----- Đặt bánh (dự phòng khi chưa có backend; có backend thì sửa trong sheet "Cai dat") -----
+  phanTramCoc: 30,              // % tiền cọc. Ví dụ 30 = cọc 30% tổng đơn. Đặt 0 nếu không cần cọc
+  soNgayDatTruoc: 1,            // phải đặt trước ít nhất bao nhiêu ngày
+  phiGiaoHang: 0,               // phí giao hàng (đồng). 0 = báo phí sau khi liên hệ
+
+  // ----- Chuyển khoản cọc (mã QR tự tạo theo chuẩn VietQR) -----
+  // maNganHang: mã ngân hàng viết tắt, ví dụ: VCB, TCB, MB, ACB, VPB, BIDV, ICB (VietinBank)
+  // Để soTaiKhoan là "" nếu chưa muốn hiện mã QR.
+  nganHang: {
+    maNganHang: "TCB",
+    soTaiKhoan: "4616150121",
+    chuTaiKhoan: "NGUYEN DINH DAT",
+  },
+
+  // ----- Backend (Google Apps Script + Google Sheet) -----
+  // Dán link Web App của backend vào đây (xem hướng dẫn mục 4).
+  // Khi CÓ link:  menu, % cọc, số ngày đặt trước, phí giao lấy từ Google Sheet
+  //               (các giá trị cùng tên trong file này và du-lieu/banh.js chỉ dùng dự phòng);
+  //               đơn được lưu vào Sheet; khách tra cứu được đơn.
+  // Khi để "":    web dùng menu trong du-lieu/banh.js, đơn KHÔNG được lưu,
+  //               khách được nhắc gửi đơn qua Zalo.
+  linkBackend: "",
+
+  // ----- Nhận đơn qua EMAIL bằng Web3Forms (dùng khi CHƯA có backend Google Sheet) -----
+  // Vào https://web3forms.com → nhập email của tiệm → bấm "Create Access Key"
+  // → mở email, copy mã (dạng xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx) dán vào đây.
+  // Mỗi đơn khách đặt sẽ được gửi về email đó. Miễn phí 250 đơn/tháng.
+  // Mã này để công khai trên web là bình thường (chỉ dùng được để GỬI về email của bạn).
+  web3formsKey: "1c850095-7ea1-454c-9658-8ae5cb58b8f8",
+};
