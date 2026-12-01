@@ -430,14 +430,15 @@ function capNhatGio() {
 
   const { tamTinh, tienBanh, tienKem, phiGiao, tienCoc } = tinhTien();
   $("tongTien").innerHTML = `
-    <div><span>Tiền bánh</span><b>${dinhDangTien(tienBanh)}</b></div>
+    ${tienBanh > 0 ? `<div><span>Tiền bánh</span><b>${dinhDangTien(tienBanh)}</b></div>` : ""}
     ${tienKem > 0 ? `<div><span>Phụ kiện</span><b>${dinhDangTien(tienKem)}</b></div>` : ""}
     ${phiGiao > 0 ? `<div><span>Phí giao</span><b>${dinhDangTien(phiGiao)}</b></div>` : ""}
     <div><span>Tổng tạm tính</span><b>${dinhDangTien(tamTinh + phiGiao)}</b></div>
     ${CAU_HINH.phanTramCoc > 0 && tienBanh > 0 ? `<div class="tong__coc"><span>Cọc ${CAU_HINH.phanTramCoc}% tiền bánh</span><b>${dinhDangTien(tienCoc)}</b></div>` : ""}
     ${coBanhTrongGio() ? htmlNhacHoaQua(tienKem) : htmlSotBanh()}
     ${trangThaiTiem.ngungNhanDon ? `<p class="loi">${anToan(trangThaiTiem.thongBao || "Tiệm đang tạm ngưng nhận đơn online, vui lòng gọi điện.")}</p>` : ""}`;
-  $("formDat").hidden = trangThaiTiem.ngungNhanDon;
+  // Chưa có bánh thì chưa cần điền thông tin nhận bánh
+  $("formDat").hidden = trangThaiTiem.ngungNhanDon || !coBanhTrongGio();
 }
 
 /* ---------- 7. FORM ĐẶT BÁNH + GỬI ĐƠN ---------- */
