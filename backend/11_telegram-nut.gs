@@ -86,8 +86,10 @@ function xuLyTelegram(e) {
     if (cache.get(khoa)) return traLoiTelegram();
     cache.put(khoa, "1", 21600);
 
+    const tin = capNhat.message;
     if (capNhat.callback_query) xuLyNutBam(capNhat.callback_query);
-    else if (capNhat.message && /^\//.test(capNhat.message.text || "")) xuLyLenh(capNhat.message);
+    else if (tin && /^\//.test(tin.text || "")) xuLyLenh(tin);
+    else if (tin && tin.reply_to_message && tin.text) xuLyNhapLieu(tin); // trả lời câu hỏi nhập liệu (13_telegram-quan-ly.gs)
   } catch (err) {
     console.error("Xử lý Telegram lỗi", err);
   }
@@ -115,10 +117,14 @@ function duocPhep(nguoi) {
 /* ---------- Bấm nút ---------- */
 function xuLyNutBam(cq) {
   const traLoi = (chu, canhBao) => goiTelegram("answerCallbackQuery", { callback_query_id: cq.id, text: chu, show_alert: Boolean(canhBao) });
-  const [loai, maSheet, maDon, viec] = String(cq.data || "").split("|");
-  if (!["tt", "cd"].includes(loai) || !cq.message) return traLoi("");
+  const tachData = String(cq.data || "").split("|");
+  const [loai, maSheet, maDon, viec] = tachData;
+  if (!["tt", "cd", "m"].includes(loai) || !cq.message) return traLoi("");
   if (maSheet !== maSheetNgan()) return traLoi("Nút này thuộc Sheet khác (bản test?) – không đổi được ở đây.", true);
   if (!duocPhep(cq.from)) return traLoi("⛔ Bạn chưa được cấp quyền. Gõ /xinquyen trong nhóm để xin.", true);
+
+  // Menu quản lý theo vùng (13_telegram-quan-ly.gs)
+  if (loai === "m") return xuLyMenuBam(cq, tachData.slice(2));
 
   // Công tắc tự động (lệnh /tudong): cd|<sheet>|nhac  hoặc  cd|<sheet>|huy
   if (loai === "cd") {
@@ -219,8 +225,11 @@ function noiDungTinDon(don) {
 function xuLyLenh(tin) {
   const [dau, ...phanSau] = tin.text.trim().split(/\s+/);
   const lenh = dau.split("@")[0].toLowerCase();
+  const thread = tin.is_topic_message ? tin.message_thread_id : undefined; // trả lời đúng chủ đề đang gõ
   const gui = (chu, banPhim) =>
-    goiTelegram("sendMessage", { chat_id: tin.chat.id, text: chu, parse_mode: "HTML", disable_web_page_preview: true, reply_markup: banPhim });
+    goiTelegram("sendMessage", Object.assign(
+      { chat_id: tin.chat.id, text: chu, parse_mode: "HTML", disable_web_page_preview: true, reply_markup: banPhim },
+      thread ? { message_thread_id: thread } : {}));
 
   if (lenh === "/xinquyen") {
     if (duocPhep(tin.from)) return gui("Bạn đã có quyền rồi 👍");
@@ -229,11 +238,12 @@ function xuLyLenh(tin) {
     ghiDs(KHOA_NUT.xinQuyen, ds);
     return gui(`📝 ${maHoaHtml(tenNguoi(tin.from))} đã xin quyền.\nChủ tiệm vào Sheet: 🎂 Tiệm bánh → 👤 Duyệt người được bấm nút.`);
   }
-  if (!["/homnay", "/chuacoc", "/don", "/tudong", "/giup", "/start"].includes(lenh)) return; // lệnh lạ → im lặng
+  if (!["/homnay", "/chuacoc", "/don", "/tudong", "/giup", "/start", "/menu", "/taovung", "/ganvung"].includes(lenh)) return; // lệnh lạ → im lặng
   if (!duocPhep(tin.from)) return gui("⛔ Bạn chưa được cấp quyền. Gõ /xinquyen để xin.");
+  if (["/menu", "/taovung", "/ganvung"].includes(lenh)) return xuLyLenhQuanLy(tin, lenh, phanSau);
 
   if (lenh === "/giup" || lenh === "/start") {
-    return gui("<b>Lệnh của bot BaRem</b>\n/homnay – đơn nhận bánh hôm nay\n/chuacoc – đơn chưa nhận cọc\n/don DB261205-003 – xem 1 đơn + nút đổi trạng thái\n/tudong – bật/tắt nhắc cọc &amp; tự hủy đơn\n/xinquyen – xin quyền bấm nút");
+    return gui("<b>Lệnh của bot BaRem</b>\n/homnay – đơn nhận bánh hôm nay\n/chuacoc – đơn chưa nhận cọc\n/don DB261205-003 – xem 1 đơn + nút đổi trạng thái\n/menu – quản lý theo vùng: đơn, menu bánh, báo cáo, cài đặt\n/tudong – bật/tắt nhắc cọc &amp; tự hủy đơn\n/taovung – tạo chủ đề cho từng vùng\n/xinquyen – xin quyền bấm nút");
   }
 
   if (lenh === "/tudong") return gui(noiDungTuDong(), banPhimTuDong());
@@ -300,6 +310,7 @@ function caiNutTelegram() {
   }
   goiTelegram("setMyCommands", {
     commands: [
+      { command: "menu", description: "Quản lý: đơn, menu bánh, báo cáo, cài đặt" },
       { command: "homnay", description: "Đơn nhận bánh hôm nay" },
       { command: "chuacoc", description: "Đơn chưa nhận cọc" },
       { command: "don", description: "Xem 1 đơn: /don DB261205-003" },

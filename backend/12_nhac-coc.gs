@@ -65,7 +65,7 @@ function nhacCoc() {
         }).join("\n"));
     }
     if (!phan.length) return;
-    guiTelegram(phan.join("\n\n") + "\n\nĐã nhận cọc → /don &lt;mã đơn&gt; rồi bấm 💰. Bật/tắt: /tudong");
+    guiTelegram(phan.join("\n\n") + "\n\nĐã nhận cọc → /don &lt;mã đơn&gt; rồi bấm 💰. Bật/tắt: /tudong", undefined, undefined, "don");
   } catch (err) {
     console.error("Quét đơn chưa cọc lỗi", err);
   }

@@ -20,6 +20,7 @@ Web bán bánh làm tay cho tiệm nhỏ: khách xem bánh, chọn cỡ, đặt 
 **Cho chủ tiệm**
 - Sửa menu, giá, % cọc, tạm ngưng nhận đơn **ngay trong Google Sheet** – web tự cập nhật
 - Đơn mới báo **Telegram** tức thì; **nút bấm dưới tin** để đổi trạng thái (💰 Đã nhận cọc · 👨‍🍳 Đang làm · 📦 Đã giao · ❌ Hủy), ghi lại ai bấm lúc nào
+- **Quản lý qua Telegram theo vùng** (`/menu`, mỗi vùng 1 chủ đề): 🧾 Đơn hàng · 🎂 Menu (ẩn/hiện, sửa giá, thêm món) · 📊 Báo cáo & chi phí (lãi lỗ tháng, ghi chi phí, giá nguyên liệu) · ⚙️ Cài đặt (% cọc, tạm ngưng nhận đơn…)
 - Lệnh bot: `/homnay` (đơn hôm nay), `/chuacoc` (đơn chờ cọc), `/don <mã>` (xem 1 đơn)
 - **Quét đơn mỗi ngày 12h & 19h**: nhắc đơn chưa cọc, **tự hủy đơn quá 3 ngày chưa cọc** – bật/tắt ngay trên Telegram bằng `/tudong`
 - **Giá vốn & lợi nhuận**: nguyên liệu → công thức → giá vốn từng bánh/cỡ/phân loại → lãi mỗi cái, giá bán gợi ý → báo cáo lãi lỗ theo tháng

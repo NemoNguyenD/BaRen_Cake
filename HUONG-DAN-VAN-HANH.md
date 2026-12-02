@@ -132,6 +132,28 @@ Mỗi lần quét, xét đơn *Mới / Đã xác nhận* chưa tick cọc:
 
 Bật/tắt từng mục **ngay trên Telegram**: gõ `/tudong` → bấm *Bật/Tắt ⏰ nhắc cọc* hoặc *Bật/Tắt ❌ tự hủy* (tin ghi lại ai bấm). Gỡ hẳn: 🎂 → ⏰ Gỡ quét đơn tự động. Đổi giờ quét / số ngày: `NHAC_COC` trong `backend/12_nhac-coc.gs`.
 
+### Quản lý tiệm qua Telegram theo từng vùng (`/menu`)
+Mỗi vùng là 1 **chủ đề** (topic) trong nhóm, có menu nút bấm ghim sẵn:
+
+| Vùng | Xem | Nhập / sửa |
+|---|---|---|
+| 🧾 Đơn hàng | Đơn hôm nay, ngày mai, chưa cọc, tìm theo mã / SĐT. **Tin đơn mới + nhắc cọc tự vào đây** | Đổi trạng thái (nút dưới tin đơn) |
+| 🎂 Menu bánh & phụ kiện | Danh sách, giá từng cỡ, phân loại, đang ẩn/hiện | Ẩn/hiện món, sửa giá, thêm cỡ, mô tả, nhãn, **thêm bánh / phụ kiện mới** |
+| 📊 Báo cáo & chi phí | Lãi lỗ tháng này / trước, chi phí tháng, lãi từng món | Ghi chi phí, sửa giá mua nguyên liệu, thêm nguyên liệu |
+| ⚙️ Cài đặt tiệm | % cọc, đặt trước, phí giao, đang nhận đơn? | Sửa các số trên, **tạm ngưng / mở lại nhận đơn**, câu thông báo, nhắc cọc & tự hủy |
+
+**Cài 1 lần:**
+1. Nhóm Telegram → bấm tên nhóm → ✏️ Sửa → bật **Chủ đề (Topics)** → Lưu.
+2. Thêm bot làm **Quản trị viên**, bật quyền **Quản lý chủ đề** + **Ghim tin nhắn**.
+3. Trong nhóm gõ `/taovung` → bot tạo 4 chủ đề, ghim menu vào từng chủ đề.
+   (Tự tạo chủ đề cũng được: vào từng chủ đề gõ `/ganvung don` · `menu` · `baocao` · `caidat`.)
+
+**Dùng:** bấm nút trong menu ghim. Khi bot hỏi (✍️), **trả lời (reply) đúng tin đó**; gõ `huy` để bỏ. Giá gõ `380000`, `380.000` hoặc `380k` đều được.
+Mọi thay đổi ghi thẳng vào Sheet, web cập nhật ngay; tin xác nhận ghi rõ ai sửa, giá cũ → giá mới.
+Ảnh món, phân loại, thành phần, ý nghĩa: vẫn sửa trong Sheet.
+
+> Bật Chủ đề làm Telegram đổi mã nhóm → bot tự cập nhật (khi gửi tin hoặc khi gõ `/taovung`), không cần cài lại.
+
 **Bảo mật Telegram:**
 - **Không gửi mã bot (token) cho ai**, kể cả qua chat. Lỡ lộ → BotFather → `/revoke` → cài lại bằng menu 🔔.
 - Giữ **Privacy mode = Enabled** (BotFather → Bot Settings) → bot chỉ đọc lệnh, không đọc tin nhắn nhóm.

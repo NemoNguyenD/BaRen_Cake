@@ -24,7 +24,7 @@ function baoDonMoi(don) {
   }
   try {
     // Có bật nút bấm (11_telegram-nut.gs) thì gắn 4 nút đổi trạng thái dưới tin
-    guiTelegram(noiDungTelegram(don), undefined, nutBamDangBat() ? banPhimDon(don.maDon, "day-du") : undefined);
+    guiTelegram(noiDungTelegram(don), undefined, nutBamDangBat() ? banPhimDon(don.maDon, "day-du") : undefined, "don");
   } catch (err) {
     console.error("Gửi Telegram lỗi", err);
   }
@@ -51,20 +51,29 @@ function noiDungTelegram(don) {
 // Gửi 1 tin nhắn. Chưa cài Telegram thì bỏ qua. Trả về true nếu gửi được.
 // chatIdRieng: gửi tới chat khác (vd chat riêng nhận báo lỗi); bỏ trống = nhóm báo đơn.
 // banPhim: nút bấm dưới tin (inline_keyboard), không bắt buộc.
-function guiTelegram(noiDung, chatIdRieng, banPhim) {
+// vung: gửi vào đúng chủ đề (topic) của nhóm, vd "don" – xem 13_telegram-quan-ly.gs
+function guiTelegram(noiDung, chatIdRieng, banPhim, vung) {
   const kho = PropertiesService.getScriptProperties();
   const token = kho.getProperty(KHOA_TELEGRAM.token);
   const chatId = chatIdRieng || kho.getProperty(KHOA_TELEGRAM.chatId);
   if (!token || !chatId) return false;
+  const thread = !chatIdRieng && vung ? threadCuaVung(vung) : undefined;
 
   const phanHoi = UrlFetchApp.fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
     method: "post",
     payload: Object.assign(
       { chat_id: chatId, text: noiDung, parse_mode: "HTML", disable_web_page_preview: "true" },
-      banPhim ? { reply_markup: JSON.stringify(banPhim) } : {}),
+      banPhim ? { reply_markup: JSON.stringify(banPhim) } : {},
+      thread ? { message_thread_id: String(thread) } : {}),
     muteHttpExceptions: true,
   });
   const kq = JSON.parse(phanHoi.getContentText() || "{}");
+  // Nhóm vừa bật Chủ đề → Telegram đổi mã nhóm: tự lưu mã mới rồi gửi lại
+  const maMoi = kq.parameters && kq.parameters.migrate_to_chat_id;
+  if (!kq.ok && maMoi && !chatIdRieng) {
+    kho.setProperty(KHOA_TELEGRAM.chatId, String(maMoi));
+    return guiTelegram(noiDung, undefined, banPhim, vung);
+  }
   if (!kq.ok) console.error("Telegram từ chối:", kq.description);
   return Boolean(kq.ok);
 }
