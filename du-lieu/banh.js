@@ -166,8 +166,10 @@ const DANH_SACH_BANH = [
   },
 ];
 
-/* Hàng bán kèm: hoa, hộp quà, nến, thiệp...
-   Mỗi món chỉ có 1 giá (gia). */
+/* Hàng bán kèm (phụ kiện): hoa, hộp quà, nến, thiệp...
+   Mỗi món chỉ có 1 giá (gia).
+   anh: 1 ảnh "anh/bo-hoa.jpg" hoặc nhiều ảnh ["anh/bo-hoa-1.jpg", "anh/bo-hoa-2.jpg"]
+   (dùng Google Sheet: cột Ảnh của sheet Ban kem, nhiều ảnh cách nhau dấu ;) */
 const HANG_BAN_KEM = [
   // --- Hoa ---
   { id: "bo-hoa-hong",     ten: "Bó hoa hồng mini (5 bông)",  gia: 150000, moTa: "Hoa hồng tươi gói giấy Hàn Quốc",        bieuTuong: "🌹", anh: "" },

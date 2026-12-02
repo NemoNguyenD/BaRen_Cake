@@ -196,6 +196,32 @@ function dienThongTinTiem() {
 
 let loaiDangChon = "tat-ca";
 
+// Hiện từng đợt để trang không quá dài: điện thoại 6 món, máy tính 8 món; bấm "Xem thêm" hiện tiếp
+const SO_MOI_LAN = LA_DIEN_THOAI ? 6 : 8;
+let soHienBanh = SO_MOI_LAN;
+let soHienKem = SO_MOI_LAN;
+
+// Nút "Xem thêm" / "Thu gọn" ngay dưới lưới (loai: "banh" | "kem")
+function veNutXemThem(loai, tong, dangHien) {
+  const luoi = $(loai === "banh" ? "luoiBanh" : "luoiBanKem");
+  let o = $("xemThem-" + loai);
+  if (!o) {
+    o = document.createElement("div");
+    o.id = "xemThem-" + loai;
+    o.className = "xem-them";
+    luoi.after(o);
+  }
+  const ten = loai === "banh" ? "bánh" : "phụ kiện";
+  if (tong > dangHien) {
+    o.innerHTML = `<button type="button" class="nut nut--vien" data-xem-them="${loai}">Xem thêm ${tong - dangHien} ${ten} ▾</button>
+      <small>Đang xem ${dangHien}/${tong}</small>`;
+  } else if (tong > SO_MOI_LAN) {
+    o.innerHTML = `<button type="button" class="nut nut--vien" data-thu-gon="${loai}">Thu gọn ▴</button>`;
+  } else {
+    o.innerHTML = "";
+  }
+}
+
 function veNutLoai() {
   const tatCa = [{ id: "tat-ca", ten: "Tất cả", bieuTuong: "✨" }, ...LOAI_BANH];
   $("theLoai").innerHTML = tatCa
@@ -230,8 +256,10 @@ function veDanhSachBanh() {
       })
       .join("");
   } else {
-    luoi.innerHTML = ketQua.map(htmlTheBanh).join("");
+    luoi.innerHTML = ketQua.slice(0, soHienBanh).map(htmlTheBanh).join("");
   }
+  const xepKe = luoi.dataset.kieu === "theo-loai" && loaiDangChon === "tat-ca";
+  veNutXemThem("banh", xepKe ? 0 : ketQua.length, soHienBanh);
 
   $("khongCoKetQua").hidden = ketQua.length > 0;
   ganHieuUngThe(luoi);
@@ -320,27 +348,68 @@ function moChiTiet(id) {
 
 function veHangBanKem() {
   $("luoiBanKem").innerHTML = HANG_BAN_KEM
+    .slice(0, soHienKem)
     .map((mon) => `
-      <article class="the the--nho">
+      <article class="the the--nho" data-id-kem="${anToan(mon.id)}" tabindex="0" role="button" aria-label="Xem ${anToan(mon.ten)}">
         ${htmlAnh(mon, "the__anh")}
+        ${dsAnh(mon).length > 1 ? `<span class="the__so-anh">📷 ${dsAnh(mon).length}</span>` : ""}
         <div class="the__than">
           <h3>${anToan(mon.ten)}</h3>
           <p>${anToan(mon.moTa)}</p>
           <div class="the__chan">
             <span class="gia">${dinhDangTien(mon.gia)}</span>
-            <button class="nut nut--nho" data-them-kem="${mon.id}">+ Thêm</button>
+            <button class="nut nut--nho" data-them-kem="${anToan(mon.id)}">+ Thêm</button>
           </div>
         </div>
       </article>`)
     .join("");
   ganHieuUngThe($("luoiBanKem"));
+  veNutXemThem("kem", HANG_BAN_KEM.length, soHienKem);
 }
 
-function themHangBanKem(id) {
+function themHangBanKem(id, soLuong = 1) {
   const mon = HANG_BAN_KEM.find((m) => m.id === id);
   if (!mon) return;
-  themVaoGio({ ma: "kem|" + mon.id, loaiMon: "kem", id: mon.id, ten: mon.ten, chiTiet: "Phụ kiện", gia: mon.gia }, 1);
+  themVaoGio({ ma: "kem|" + mon.id, loaiMon: "kem", id: mon.id, ten: mon.ten, chiTiet: "Phụ kiện", gia: mon.gia }, soLuong);
   if (!coBanhTrongGio()) thongBao(`Đã thêm “${mon.ten}” – nhớ chọn thêm 1 chiếc bánh nhé 🎂`);
+}
+
+// Hộp chi tiết phụ kiện: bộ nhiều ảnh (lướt được) + mô tả + giá + số lượng
+function moChiTietKem(id) {
+  const mon = HANG_BAN_KEM.find((m) => m.id === id);
+  if (!mon) return;
+  $("noiDungChiTiet").innerHTML = `
+    <div class="chi-tiet">
+      ${htmlBoAnh(mon)}
+      <div>
+        <p class="chi-tiet__loai">🌸 Phụ kiện</p>
+        <h2>${anToan(mon.ten)}</h2>
+        <p>${anToan(mon.moTa || "")}</p>
+        <p class="gia chi-tiet__gia">${dinhDangTien(mon.gia)}</p>
+        <p class="nhac-hoa-qua">Phụ kiện không tính vào tiền cọc. Đặt kèm thì nhắn Zalo để ${anToan(TEN_GOI)} kiểm tra còn hàng nhé!</p>
+        <div class="them-gio">
+          <div class="so-luong">
+            <button type="button" data-doi="-1" aria-label="Bớt">−</button>
+            <span id="soLuongChon">1</span>
+            <button type="button" data-doi="1" aria-label="Thêm">+</button>
+          </div>
+          <button class="nut nut--chinh" id="nutThemGio">Thêm vào giỏ</button>
+        </div>
+      </div>
+    </div>`;
+  let soLuong = 1;
+  $("noiDungChiTiet").querySelectorAll("[data-doi]").forEach((nut) =>
+    nut.addEventListener("click", () => {
+      soLuong = Math.max(1, soLuong + Number(nut.dataset.doi));
+      $("soLuongChon").textContent = soLuong;
+    })
+  );
+  $("nutThemGio").addEventListener("click", () => {
+    themHangBanKem(mon.id, soLuong);
+    $("hopChiTiet").close();
+  });
+  ganBoAnh(mon);
+  $("hopChiTiet").showModal();
 }
 
 /* ---------- 6. GIỎ HÀNG ---------- */
@@ -989,12 +1058,31 @@ function ganSuKien() {
     const nut = e.target.closest("[data-loai]");
     if (!nut) return;
     loaiDangChon = nut.dataset.loai;
+    soHienBanh = SO_MOI_LAN;
     veNutLoai();
     veDanhSachBanh();
   });
 
   // Tìm kiếm
-  $("oTimKiem").addEventListener("input", veDanhSachBanh);
+  $("oTimKiem").addEventListener("input", () => {
+    soHienBanh = SO_MOI_LAN;
+    veDanhSachBanh();
+  });
+
+  // Xem thêm / Thu gọn
+  document.addEventListener("click", (e) => {
+    const them = e.target.closest("[data-xem-them]");
+    const gon = e.target.closest("[data-thu-gon]");
+    if (!them && !gon) return;
+    const loai = (them || gon).dataset.xemThem || (them || gon).dataset.thuGon;
+    if (them) {
+      if (loai === "banh") soHienBanh += SO_MOI_LAN; else soHienKem += SO_MOI_LAN;
+    } else {
+      if (loai === "banh") soHienBanh = SO_MOI_LAN; else soHienKem = SO_MOI_LAN;
+      document.querySelector(".tab-chinh").scrollIntoView({ behavior: "smooth" });
+    }
+    if (loai === "banh") veDanhSachBanh(); else veHangBanKem();
+  });
 
   // Bấm (hoặc Enter) vào thẻ bánh → xem chi tiết
   $("luoiBanh").addEventListener("click", (e) => {
@@ -1007,9 +1095,16 @@ function ganSuKien() {
   });
 
   // Thêm hàng bán kèm
+  // Bấm "+ Thêm" → thêm ngay; bấm vào chỗ khác của thẻ → xem chi tiết (nhiều ảnh)
   $("luoiBanKem").addEventListener("click", (e) => {
     const nut = e.target.closest("[data-them-kem]");
-    if (nut) themHangBanKem(nut.dataset.themKem);
+    if (nut) return themHangBanKem(nut.dataset.themKem);
+    const the = e.target.closest("[data-id-kem]");
+    if (the) moChiTietKem(the.dataset.idKem);
+  });
+  $("luoiBanKem").addEventListener("keydown", (e) => {
+    const the = e.target.closest("[data-id-kem]");
+    if (the && e.key === "Enter" && !e.target.closest("[data-them-kem]")) moChiTietKem(the.dataset.idKem);
   });
 
   // Giỏ hàng

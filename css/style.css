@@ -127,7 +127,7 @@ a { color: inherit; }
   display: flex; flex-direction: column; transition: transform .2s;
 }
 .the:hover, .the:focus-visible, .the.dang-xem { transform: translateY(-4px); outline: none; }
-.the--nho { cursor: default; }
+.the--nho { cursor: pointer; }
 .the__anh { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 .anh-tam {
   display: grid; place-items: center; font-size: 64px;
@@ -439,6 +439,33 @@ a { color: inherit; }
 
 /* Câu bảo vệ thông tin cá nhân dưới form đặt bánh */
 .rieng-tu { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--mau-chu-nhat); text-align: center; }
+
+/* Giá trong hộp chi tiết phụ kiện */
+.chi-tiet__gia { font-size: 22px; margin: 6px 0 10px; }
+
+/* Nút "Xem thêm" dưới danh sách */
+.xem-them { display: grid; justify-items: center; gap: 4px; margin-top: 18px; }
+.xem-them small { color: var(--mau-chu-nhat); font-size: 12px; }
+
+/* Điện thoại: 2 món mỗi hàng, thẻ gọn để danh sách không quá dài */
+@media (max-width: 719px) {
+  #luoiBanh, #luoiBanKem { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  #luoiBanh .the__than, #luoiBanKem .the__than { padding: 8px 10px 10px; }
+  #luoiBanh .the__than h3, #luoiBanKem .the__than h3 { font-size: 14.5px; line-height: 1.3; }
+  #luoiBanh .the__than p, #luoiBanKem .the__than p {
+    font-size: 12.5px; margin-bottom: 8px;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  #luoiBanh .lien-ket { display: none; }
+  #luoiBanh .the__chan, #luoiBanKem .the__chan { flex-wrap: wrap; gap: 4px; }
+  #luoiBanh .gia, #luoiBanKem .gia { font-size: 14px; }
+  #luoiBanKem .nut--nho { padding: 5px 10px; font-size: 13px; width: 100%; }
+  #luoiBanh .anh-tam, #luoiBanKem .anh-tam { font-size: 44px; }
+  #luoiBanh .the__nhan, #luoiBanh .the__so-anh, #luoiBanKem .the__so-anh { font-size: 10.5px; padding: 2px 7px; top: 8px; }
+  #luoiBanh .the__nhan { left: 8px; }
+  #luoiBanh .the__so-anh, #luoiBanKem .the__so-anh { right: 8px; }
+  #luoiBanh .the, #luoiBanKem .the { border-width: 2px; }
+}
 
 /* ================= PHẦN 3 – NÉT RIÊNG ================= */
 /* Nền rắc cốm kẹo */
