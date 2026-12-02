@@ -559,3 +559,24 @@ body {
   .tab-chinh__nut { padding: 10px 12px; font-size: 16px; }
   .muc { padding: 28px 0; }
 }
+
+/* Máy tính: phần mở đầu gọn – logo bên trái, chữ + nút bên phải */
+@media (min-width: 720px) {
+  .mo-dau { padding: 28px 0 64px; }
+  .mo-dau__trong {
+    grid-template-columns: auto auto; justify-content: center; align-content: center;
+    column-gap: 16px; row-gap: 6px; justify-items: start; text-align: left;
+  }
+  .mo-dau__hinh { grid-row: 1 / span 3; margin-inline: 36px; }  /* chừa chỗ cho đồ ăn bay hai bên */
+  .mo-dau__logo { width: 170px; height: 170px; }
+  .mo-dau h1 { margin: 0; font-size: 44px; align-self: end; }
+  .mo-dau__khau-hieu { margin: 0; font-size: 17px; }
+  .mo-dau__nut { margin-top: 10px; justify-content: flex-start; align-self: start; }
+  .bay { font-size: 26px; }
+  .bay--1 { left: -40px; top: 4px; }
+  .bay--2 { right: -40px; top: -2px; }
+  .bay--3 { left: -32px; bottom: 0; }
+  .bay--4 { right: -34px; bottom: 6px; }
+  .song { height: 36px; }
+  .tab-chinh { padding-top: 16px; }
+}
