@@ -12,12 +12,18 @@
 
 const THOI_GIAN_CHO_TOI_DA = 15000; // 15 giây
 
+// Bản test (.../test/) dùng Google Sheet test nếu có khai báo linkBackendTest
+function linkBackendDangDung() {
+  const laBanTest = /\/test\//i.test(location.pathname) || CAU_HINH.banTest === true;
+  return (laBanTest && CAU_HINH.linkBackendTest) || CAU_HINH.linkBackend;
+}
+
 function coBackend() {
-  return Boolean(CAU_HINH.linkBackend);
+  return Boolean(linkBackendDangDung());
 }
 
 async function goiBackend(thamSoGet, duLieuPost) {
-  const url = new URL(CAU_HINH.linkBackend);
+  const url = new URL(linkBackendDangDung());
   Object.entries(thamSoGet || {}).forEach(([k, v]) => url.searchParams.set(k, v));
 
   const huy = new AbortController();

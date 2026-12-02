@@ -1,0 +1,4 @@
+# Chỉ đẩy code Apps Script lên Google, bỏ qua các file khác
+**/**
+!*.gs
+!appsscript.json

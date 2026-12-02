@@ -44,6 +44,9 @@ const CAU_HINH = {
   //               đơn được lưu vào Sheet; khách tra cứu được đơn.
   // Khi để "":    web dùng menu trong du-lieu/banh.js, đơn KHÔNG được lưu,
   //               khách được nhắc gửi đơn qua Zalo.
+  // linkBackendTest: link backend của Google Sheet BẢN TEST. Bản web ở .../test/ sẽ dùng link này,
+  // để đơn thử KHÔNG lẫn vào Sheet thật. Để "" thì bản test dùng chung linkBackend.
+  linkBackendTest: "",
   linkBackend: "https://script.google.com/macros/s/AKfycbwveB9q_KORxyQ8WM2Nv6qrpLB7oCZT7knnqXZWpulGb6NEwpAGPrsEK-X2gs3Ssj6E/exec",
 
   // ----- Nhận đơn qua EMAIL bằng Web3Forms (dùng khi CHƯA có backend Google Sheet) -----

@@ -1,0 +1,70 @@
+/* =============================================================
+   MENU – ĐỌC LOẠI BÁNH, BÁNH, HÀNG BÁN KÈM, CÀI ĐẶT TỪ SHEET
+   -------------------------------------------------------------
+   Chủ tiệm sửa menu trực tiếp trong Google Sheet, web tự cập nhật.
+   Kết quả được nhớ tạm 5 phút cho nhanh (sửa Sheet xong chờ tối đa 5 phút,
+   hoặc chạy "🎂 Tiệm bánh → Làm mới menu ngay").
+   ============================================================= */
+
+const KHOA_CACHE_MENU = "menu";
+
+function layMenu() {
+  const cache = CacheService.getScriptCache();
+  const daNho = cache.get(KHOA_CACHE_MENU);
+  if (daNho) return JSON.parse(daNho);
+
+  const menu = {
+    caiDat: docCaiDat(),
+    loaiBanh: docBang(SHEET.LOAI_BANH)
+      .filter((d) => d.id)
+      .sort((a, b) => Number(a.thuTu || 0) - Number(b.thuTu || 0))
+      .map((d) => ({ id: d.id, ten: d.ten, bieuTuong: d.bieuTuong })),
+    banh: docBang(SHEET.BANH)
+      .filter((d) => d.id && laCo(d.hien))
+      .map(chuyenDongBanh),
+    banKem: docBang(SHEET.BAN_KEM)
+      .filter((d) => d.id && laCo(d.hien))
+      .map((d) => ({ id: d.id, ten: d.ten, gia: Number(d.gia) || 0, moTa: d.moTa, bieuTuong: d.bieuTuong, anh: d.anh })),
+  };
+  cache.put(KHOA_CACHE_MENU, JSON.stringify(menu), 300);
+  return menu;
+}
+
+// 1 dòng sheet "Banh" → 1 bánh. Thành phần cách nhau bởi dấu ;  Cỡ/giá ở các cột Cỡ 1..3, Giá 1..3
+function chuyenDongBanh(d) {
+  const kichCo = [1, 2, 3]
+    .map((i) => ({ ten: d["co" + i], gia: Number(d["gia" + i]) || 0 }))
+    .filter((c) => c.ten && c.gia > 0);
+  return {
+    id: d.id,
+    ten: d.ten,
+    loai: d.loai,
+    moTa: d.moTa,
+    yNghia: d.yNghia,
+    thanhPhan: String(d.thanhPhan || "").split(";").map((s) => s.trim()).filter(Boolean),
+    kichCo,
+    anh: String(d.anh || "").split(";").map((s) => s.trim()).filter(Boolean), // nhiều ảnh cách nhau dấu ;
+    bieuTuong: d.bieuTuong,
+    nhan: d.nhan,
+  };
+}
+
+// Sheet "Cai dat": cột A = mã, cột B = giá trị
+function docCaiDat() {
+  const gt = {};
+  const sheet = laySheet(SHEET.CAI_DAT);
+  sheet.getDataRange().getValues().slice(1).forEach(([ma, giaTri]) => {
+    if (ma) gt[String(ma).trim()] = giaTri;
+  });
+  return {
+    phanTramCoc: Number(gt.phanTramCoc) || 0,
+    soNgayDatTruoc: Number(gt.soNgayDatTruoc) || 0,
+    phiGiaoHang: Number(gt.phiGiaoHang) || 0,
+    nhanDon: laCo(gt.nhanDon),
+    thongBao: String(gt.thongBao || ""),
+  };
+}
+
+function xoaCacheMenu() {
+  CacheService.getScriptCache().remove(KHOA_CACHE_MENU);
+}

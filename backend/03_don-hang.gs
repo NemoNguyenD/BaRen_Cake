@@ -1,0 +1,176 @@
+/* =============================================================
+   ĐƠN HÀNG – TẠO ĐƠN MỚI
+   -------------------------------------------------------------
+   Web chỉ gửi: thông tin khách + danh sách món (mã bánh, cỡ, số lượng).
+   Giá, tiền cọc, mã đơn đều do backend tự tính từ Sheet
+   → khách không thể sửa giá trên trình duyệt.
+   ============================================================= */
+
+function taoDon(duLieu) {
+  // 1. Ô bẫy chống bot: người thật không thấy ô này nên để trống
+  if (duLieu.website) return loi("Yêu cầu không hợp lệ");
+
+  const menu = layMenu();
+  if (!menu.caiDat.nhanDon) return loi(menu.caiDat.thongBao || "Rem đang tạm ngưng nhận đơn online, vui lòng gọi điện.");
+
+  // 2. Kiểm tra thông tin khách
+  const khach = lamSachKhach(duLieu);
+  const loiKhach = kiemTraKhach(khach, menu.caiDat);
+  if (loiKhach) return loi(loiKhach);
+
+  // 3. Tính lại giá từ menu trong Sheet
+  const tinh = tinhGioHang(duLieu.gioHang, menu);
+  if (tinh.loi) return loi(tinh.loi);
+
+  // 4. Chống spam (chỉ đếm đơn hợp lệ)
+  if (!choPhepDatTiep(khach.soDienThoai)) return loi("Bạn vừa đặt nhiều đơn, vui lòng thử lại sau ít phút hoặc gọi Rem.");
+  if (!duoiGioiHanTong()) return loi("Rem đang nhận quá nhiều đơn cùng lúc, vui lòng thử lại sau 1 phút.");
+
+  const phiGiao = khach.hinhThuc === "Giao tận nơi" ? menu.caiDat.phiGiaoHang : 0;
+  const phanTramCoc = menu.caiDat.phanTramCoc;
+  // Cọc CHỈ tính trên tiền bánh; phụ kiện (hoa, quà) và phí giao không tính vào cọc
+  const tienCoc = lamTronNghin((tinh.tienBanh * phanTramCoc) / 100);
+  const von = tinhGiaVonDon(duLieu.gioHang, menu); // chỉ lưu trong Sheet, không trả về web
+
+  // 5. Lưu đơn (khóa để 2 khách đặt cùng lúc không bị trùng mã)
+  const khoa = LockService.getScriptLock();
+  khoa.waitLock(15000);
+  let don;
+  try {
+    don = {
+      maDon: taoMaDon(),
+      thoiGianDat: Utilities.formatDate(new Date(), "Asia/Ho_Chi_Minh", "dd/MM/yyyy HH:mm"),
+      ...khach,
+      monHang: tinh.moTa,
+      tamTinh: tinh.tamTinh,
+      tienBanh: tinh.tienBanh,
+      tienKem: tinh.tienKem,
+      phiGiao,
+      phanTramCoc,
+      tienCoc,
+      giaVon: von.giaVon,
+      laiGop: von.giaVon === "" ? "" : tinh.tamTinh - von.giaVon,
+      daNhanCoc: false,
+      trangThai: TRANG_THAI_DON[0],
+      ghiChuTiem: [
+        tinh.tienKem > 0 ? "⚠ Có phụ kiện: kiểm tra còn hàng" : "",
+        von.thieu.length ? `⚠ Chưa có giá vốn: ${von.thieu.join(", ")}` : "",
+      ].filter(Boolean).join(" · "),
+      thang: khach.ngayNhan.slice(0, 7),
+    };
+    ghiDongDon(don);
+  } finally {
+    khoa.releaseLock();
+  }
+
+  // 6. Báo đơn mới qua email / Telegram (lỗi gửi không làm hỏng đơn) – xem 08_thong-bao.gs
+  baoDonMoi(don);
+
+  return { ok: true, maDon: don.maDon, monHang: don.monHang, tamTinh: don.tamTinh, tienBanh: don.tienBanh, tienKem: don.tienKem, phiGiao, phanTramCoc, tienCoc };
+}
+
+function lamSachKhach(d) {
+  const ngan = (s) => String(s || "").trim().slice(0, DO_DAI_TOI_DA.ngan);
+  const dai = (s) => String(s || "").trim().slice(0, DO_DAI_TOI_DA.dai);
+  const hinhThuc = d.hinhThuc === "Giao tận nơi" ? "Giao tận nơi" : "Lấy tại tiệm";
+  return {
+    hoTen: ngan(d.hoTen),
+    soDienThoai: String(d.soDienThoai || "").replace(/[\s.\-]/g, "").slice(0, 15),
+    ngayNhan: ngan(d.ngayNhan),
+    gioNhan: ngan(d.gioNhan),
+    hinhThuc,
+    diaChiGiao: hinhThuc === "Giao tận nơi" ? dai(d.diaChiGiao) : "",
+    chuTrenBanh: ngan(d.chuTrenBanh),
+    ghiChu: dai(d.ghiChu),
+  };
+}
+
+function kiemTraKhach(k, caiDat) {
+  if (!k.hoTen) return "Vui lòng nhập họ tên.";
+  if (!/^(0|\+84)\d{9,10}$/.test(k.soDienThoai)) return "Số điện thoại chưa đúng.";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(k.ngayNhan)) return "Ngày nhận chưa đúng.";
+  if (!/^\d{2}:\d{2}$/.test(k.gioNhan)) return "Giờ nhận chưa đúng.";
+  const ngaySomNhat = Utilities.formatDate(
+    new Date(Date.now() + caiDat.soNgayDatTruoc * 86400000), "Asia/Ho_Chi_Minh", "yyyy-MM-dd");
+  if (k.ngayNhan < ngaySomNhat) return `Vui lòng đặt trước ít nhất ${caiDat.soNgayDatTruoc} ngày.`;
+  if (k.hinhThuc === "Giao tận nơi" && !k.diaChiGiao) return "Vui lòng nhập địa chỉ giao.";
+  return "";
+}
+
+// gioHang: [{ loai: "banh", id, viTriCo, soLuong } | { loai: "kem", id, soLuong }]
+function tinhGioHang(gioHang, menu) {
+  if (!Array.isArray(gioHang) || gioHang.length === 0) return { loi: "Giỏ hàng đang trống." };
+  if (gioHang.length > 30) return { loi: "Giỏ hàng quá nhiều món." };
+
+  let tienBanh = 0;
+  let tienKem = 0;
+  const dong = [];
+  for (const mon of gioHang) {
+    const soLuong = Math.floor(Number(mon.soLuong));
+    if (!(soLuong >= 1 && soLuong <= 50)) return { loi: "Số lượng không hợp lệ." };
+
+    if (mon.loai === "banh") {
+      const banh = menu.banh.find((b) => b.id === mon.id);
+      const co = banh && banh.kichCo[Number(mon.viTriCo)];
+      if (!co) return { loi: "Có bánh không còn bán hoặc đã đổi cỡ/giá." };
+      tienBanh += co.gia * soLuong;
+      dong.push(`${banh.ten} (${co.ten}) x${soLuong}`);
+    } else if (mon.loai === "kem") {
+      const kem = menu.banKem.find((k) => k.id === mon.id);
+      if (!kem) return { loi: "Có món bán kèm không còn bán." };
+      tienKem += kem.gia * soLuong;
+      dong.push(`${kem.ten} x${soLuong}`);
+    } else {
+      return { loi: "Món hàng không hợp lệ." };
+    }
+  }
+  // Phụ kiện chỉ được đặt kèm ít nhất 1 chiếc bánh
+  if (tienBanh === 0) return { loi: "Úi, bạn sót bánh rồi! Phụ kiện chỉ đặt kèm khi có ít nhất 1 chiếc bánh nhé 🎂" };
+  return { tamTinh: tienBanh + tienKem, tienBanh, tienKem, moTa: dong.join("; ") };
+}
+
+// Ghi 1 đơn xuống dòng mới của sheet "Don hang", kèm định dạng cho riêng dòng đó
+// (không phụ thuộc định dạng sẵn → đơn thứ bao nhiêu cũng đúng)
+function ghiDongDon(don) {
+  const sheet = laySheet(SHEET.DON_HANG);
+  const dong = sheet.getLastRow() + 1;
+  if (dong > sheet.getMaxRows()) sheet.insertRowsAfter(sheet.getMaxRows(), 50);
+
+  const vung = sheet.getRange(dong, 1, 1, COT_DON_HANG.length);
+  vung.setNumberFormats([COT_DON_HANG.map(([t]) => (COT_DANG_CHU.includes(t) ? "@" : "General"))]);
+  vung.setValues([COT_DON_HANG.map(([t]) => chongCongThuc(don[t]))]);
+
+  sheet.getRange(dong, viTriCot("daNhanCoc")).insertCheckboxes();
+  sheet.getRange(dong, viTriCot("trangThai")).setDataValidation(quyTacTrangThai());
+}
+
+// Mã đơn dạng DB261201-001: ngày + số thứ tự trong ngày (dùng khi đã giữ khóa)
+function taoMaDon() {
+  const ngay = Utilities.formatDate(new Date(), "Asia/Ho_Chi_Minh", "yyMMdd");
+  const kho = PropertiesService.getScriptProperties();
+  const khoa = "soDon_" + ngay;
+  const so = Number(kho.getProperty(khoa) || 0) + 1;
+  kho.setProperty(khoa, String(so));
+  // Dọn bộ đếm của các ngày trước (không cần nữa)
+  kho.getKeys().filter((k) => k.startsWith("soDon_") && k !== khoa).forEach((k) => kho.deleteProperty(k));
+  return `DB${ngay}-${String(so).padStart(3, "0")}`;
+}
+
+// Giới hạn tổng số đơn toàn tiệm mỗi phút
+function duoiGioiHanTong() {
+  const cache = CacheService.getScriptCache();
+  const khoa = "tong_" + Utilities.formatDate(new Date(), "Asia/Ho_Chi_Minh", "yyyyMMddHHmm");
+  const daDat = Number(cache.get(khoa) || 0);
+  if (daDat >= CHONG_SPAM.tongDonMoiPhut) return false;
+  cache.put(khoa, String(daDat + 1), 120);
+  return true;
+}
+
+function choPhepDatTiep(soDienThoai) {
+  const cache = CacheService.getScriptCache();
+  const khoa = "spam_" + soDienThoai;
+  const daDat = Number(cache.get(khoa) || 0);
+  if (daDat >= CHONG_SPAM.soDonToiDa) return false;
+  cache.put(khoa, String(daDat + 1), CHONG_SPAM.trongSoPhut * 60);
+  return true;
+}

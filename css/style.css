@@ -437,6 +437,9 @@ a { color: inherit; }
   color: #3b2a00; font-weight: 800; font-size: 13px; text-align: center; padding: 6px 12px;
 }
 
+/* Câu bảo vệ thông tin cá nhân dưới form đặt bánh */
+.rieng-tu { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--mau-chu-nhat); text-align: center; }
+
 /* ================= PHẦN 3 – NÉT RIÊNG ================= */
 /* Nền rắc cốm kẹo */
 body {

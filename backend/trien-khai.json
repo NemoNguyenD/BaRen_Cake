@@ -1,0 +1,5 @@
+{
+  "_ghiChu": "Mã triển khai (Deployment ID) của Ứng dụng web. Lấy bằng lệnh: clasp deployments (dòng @x có chữ web app). Giữ mã này thì link web không đổi.",
+  "chinh": "DAN-DEPLOYMENT-ID-BAN-CHINH-VAO-DAY",
+  "test": "DAN-DEPLOYMENT-ID-BAN-TEST-VAO-DAY"
+}

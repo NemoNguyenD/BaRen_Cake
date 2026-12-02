@@ -41,8 +41,8 @@ jobs:
       - name: Ghép web (main ở gốc, Test ở thư mục /test)
         run: |
           mkdir -p _site/test
-          rsync -a --exclude '.git' --exclude '.github' nhanh-main/ _site/
-          rsync -a --exclude '.git' --exclude '.github' nhanh-test/ _site/test/
+          rsync -a --exclude '.git' --exclude '.github' --exclude 'backend' nhanh-main/ _site/
+          rsync -a --exclude '.git' --exclude '.github' --exclude 'backend' nhanh-test/ _site/test/
           touch _site/.nojekyll
           echo "Web chính:" && ls _site
           echo "Bản test:" && ls _site/test
