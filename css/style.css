@@ -424,6 +424,19 @@ a { color: inherit; }
   border: 1px solid #e9d38a; background: #fff; color: #2b2321; margin-bottom: 8px; -webkit-user-select: text; user-select: text;
 }
 
+/* Băng thông báo tạm ngưng nhận đơn */
+.bang-tam-ngung {
+  background: #3b2a4a; color: #fff; font-size: 14px; line-height: 1.5; padding: 10px 0; text-align: center;
+}
+.bang-tam-ngung a { color: #ffd23f; font-weight: 700; margin-left: 6px; }
+.bang-tam-ngung--gio { border-radius: 12px; padding: 10px 14px; margin: 10px 0; text-align: left; }
+
+/* Băng "BẢN THỬ NGHIỆM" (chỉ hiện ở bản test) */
+.bang-test {
+  background: repeating-linear-gradient(45deg, #ffd23f 0 14px, #ffe27a 14px 28px);
+  color: #3b2a00; font-weight: 800; font-size: 13px; text-align: center; padding: 6px 12px;
+}
+
 /* ================= PHẦN 3 – NÉT RIÊNG ================= */
 /* Nền rắc cốm kẹo */
 body {

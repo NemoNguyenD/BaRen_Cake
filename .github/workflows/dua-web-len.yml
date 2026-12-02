@@ -1,0 +1,58 @@
+# Tự đưa web lên GitHub Pages mỗi khi đẩy code lên nhánh main hoặc Test.
+#   Nhánh main  →  https://nemonguyend.github.io/barem-cake/        (web chính cho khách)
+#   Nhánh Test  →  https://nemonguyend.github.io/barem-cake/test/   (bản thử nghiệm)
+# Cần bật 1 lần: Settings → Pages → Source: GitHub Actions
+#                Settings → Environments → github-pages → cho phép nhánh Test
+name: Dua web len GitHub Pages
+
+on:
+  push:
+    branches: [main, Test]
+  workflow_dispatch:   # cho phép bấm chạy tay ở tab Actions
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  dua-len:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.trien-khai.outputs.page_url }}
+    steps:
+      - name: Lấy code nhánh main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: nhanh-main
+
+      - name: Lấy code nhánh Test
+        uses: actions/checkout@v4
+        with:
+          ref: Test
+          path: nhanh-test
+
+      - name: Ghép web (main ở gốc, Test ở thư mục /test)
+        run: |
+          mkdir -p _site/test
+          rsync -a --exclude '.git' --exclude '.github' nhanh-main/ _site/
+          rsync -a --exclude '.git' --exclude '.github' nhanh-test/ _site/test/
+          touch _site/.nojekyll
+          echo "Web chính:" && ls _site
+          echo "Bản test:" && ls _site/test
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Đưa lên GitHub Pages
+        id: trien-khai
+        uses: actions/deploy-pages@v4

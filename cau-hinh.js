@@ -15,6 +15,14 @@ const CAU_HINH = {
   diaChi: "200/2 Vĩnh Hưng",
   gioMoCua: "8:00 – 20:00 mỗi ngày",
 
+  // ----- Tạm ngưng nhận đơn (nghỉ Tết, hết slot...) -----
+  // nhanDon: true  = đang nhận đơn bình thường
+  // nhanDon: false = tạm ngưng: web hiện thông báo trên cùng, khách vẫn xem bánh nhưng không đặt được
+  // thongBaoNgung : câu hiện cho khách khi tạm ngưng (để "" thì dùng câu mặc định)
+  // (Khi đã dùng Google Sheet thì bật/tắt ở sheet "Cai dat", dòng nhanDon)
+  nhanDon: true,
+  thongBaoNgung: "",
+
   // ----- Đặt bánh (dự phòng khi chưa có backend; có backend thì sửa trong sheet "Cai dat") -----
   phanTramCoc: 30,              // % tiền cọc. Ví dụ 30 = cọc 30% tổng đơn. Đặt 0 nếu không cần cọc
   soNgayDatTruoc: 1,            // phải đặt trước ít nhất bao nhiêu ngày
@@ -36,7 +44,7 @@ const CAU_HINH = {
   //               đơn được lưu vào Sheet; khách tra cứu được đơn.
   // Khi để "":    web dùng menu trong du-lieu/banh.js, đơn KHÔNG được lưu,
   //               khách được nhắc gửi đơn qua Zalo.
-  linkBackend: "https://script.google.https://script.google.com/macros/s/AKfycbwveB9q_KORxyQ8WM2Nv6qrpLB7oCZT7knnqXZWpulGb6NEwpAGPrsEK-X2gs3Ssj6E/execcom/macros/s/AKfycbwveB9q_KORxyQ8WM2Nv6qrpLB7oCZT7knnqXZWpulGb6NEwpAGPrsEK-X2gs3Ssj6E/exec",
+  linkBackend: "https://script.google.com/macros/s/AKfycbwveB9q_KORxyQ8WM2Nv6qrpLB7oCZT7knnqXZWpulGb6NEwpAGPrsEK-X2gs3Ssj6E/exec",
 
   // ----- Nhận đơn qua EMAIL bằng Web3Forms (dùng khi CHƯA có backend Google Sheet) -----
   // Vào https://web3forms.com → nhập email của tiệm → bấm "Create Access Key"
@@ -44,4 +52,9 @@ const CAU_HINH = {
   // Mỗi đơn khách đặt sẽ được gửi về email đó. Miễn phí 250 đơn/tháng.
   // Mã này để công khai trên web là bình thường (chỉ dùng được để GỬI về email của bạn).
   web3formsKey: "1c850095-7ea1-454c-9658-8ae5cb58b8f8",
+
+  // ----- Báo đơn mới qua TELEGRAM (trạm Cloudflare Worker, xem hướng dẫn mục 11) -----
+  // Dán link Worker vào đây, vd "https://barem-tele.ten-ban.workers.dev". Để "" = không báo Telegram.
+  // Link này để công khai là bình thường: mã bot nằm trong Cloudflare, không nằm ở đây.
+  linkTelegram: "",
 };
