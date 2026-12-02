@@ -50,6 +50,8 @@ function onOpen() {
     .createMenu("🎂 Tiệm bánh")
     .addItem("1. Khởi tạo bảng tính (chạy 1 lần)", "khoiTao")
     .addItem("2. Nạp menu mẫu", "napMenuMau")
+    .addItem("🧪 Nạp thêm data mẫu (test)", "napDataTest")
+    .addItem("🧪 Xóa data mẫu (test)", "xoaDataTest")
     .addSeparator()
     .addItem("💰 Cập nhật bảng giá vốn & báo cáo", "capNhatLoiNhuan")
     .addSeparator()
