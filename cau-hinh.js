@@ -47,7 +47,7 @@ const CAU_HINH = {
   // linkBackendTest: link backend của Google Sheet BẢN TEST. Bản web ở .../test/ sẽ dùng link này,
   // để đơn thử KHÔNG lẫn vào Sheet thật. Để "" thì bản test dùng chung linkBackend.
   linkBackendTest: "",
-  linkBackend: "https://script.google.com/macros/s/AKfycbwveB9q_KORxyQ8WM2Nv6qrpLB7oCZT7knnqXZWpulGb6NEwpAGPrsEK-X2gs3Ssj6E/exec",
+  linkBackend: "https://script.google.com/macros/s/AKfycbzdsQLIPukLoPJCj84FvZfZ2nbwWDnQ3pA41D5GErSOMBL7Hxy5UlRsugG1TDie1MHJfQ/exec",
 
   // ----- Nhận đơn qua EMAIL bằng Web3Forms (dùng khi CHƯA có backend Google Sheet) -----
   // Vào https://web3forms.com → nhập email của tiệm → bấm "Create Access Key"
