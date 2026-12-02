@@ -107,6 +107,22 @@ Tên tiệm, số điện thoại, Zalo, địa chỉ, giờ mở cửa, **tài 
 | Tắt báo | 🎂 → 🔕 Tắt báo đơn Telegram |
 | Lỗi hệ thống | Tự báo "⚠️ LỖI HỆ THỐNG WEB BaRem" (tối đa 1 tin / 10 phút mỗi lỗi) → mở Apps Script → **Lần thực thi** xem chi tiết, hoặc gửi ảnh cho người phụ trách |
 
+### Nút bấm đổi trạng thái ngay trên Telegram
+Tin đơn mới có nút **💰 Đã nhận cọc · 👨‍🍳 Đang làm · 📦 Đã giao · ❌ Hủy** → bấm là Sheet cập nhật, tin trong nhóm hiện trạng thái + ai bấm, lúc nào (cũng ghi vào cột *Ghi chú của tiệm*).
+
+| Lệnh gõ trong nhóm | Kết quả |
+|---|---|
+| `/homnay` | Đơn nhận bánh hôm nay |
+| `/chuacoc` | Đơn chưa nhận cọc |
+| `/don DB261205-003` | Xem 1 đơn + nút đổi trạng thái (dùng cho đơn cũ) |
+| `/xinquyen` | Xin quyền bấm nút |
+
+- Bật lần đầu: 🎂 → **📲 Bật nút bấm trên Telegram** → dán link Web App của **chính Sheet đó** (`linkBackend` trong `cau-hinh.js` cho Sheet chính).
+- Cấp quyền: người cần quyền gõ `/xinquyen` trong nhóm → 🎂 → **👤 Duyệt người được bấm nút**. Nghỉ việc → **👤 Xóa quyền bấm nút**.
+- Không chạy: 🎂 → **📲 Kiểm tra nút bấm** (xem lỗi gần nhất).
+- **1 bot chỉ nối với 1 Sheet.** Bật ở Sheet test để thử xong → nhớ bật lại ở Sheet chính. Nút của Sheet này bấm ở Sheet kia sẽ bị từ chối (không đổi nhầm đơn).
+- Đổi mã bot / cài lại Telegram bằng menu 🔔 → nút bấm tự nối lại.
+
 **Bảo mật Telegram:**
 - **Không gửi mã bot (token) cho ai**, kể cả qua chat. Lỡ lộ → BotFather → `/revoke` → cài lại bằng menu 🔔.
 - Giữ **Privacy mode = Enabled** (BotFather → Bot Settings) → bot chỉ đọc lệnh, không đọc tin nhắn nhóm.

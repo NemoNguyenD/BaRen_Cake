@@ -22,6 +22,8 @@ function doGet(e) {
 }
 
 function doPost(e) {
+  // Telegram gửi nút bấm / lệnh tới link có ?tg=<mã bí mật> (xem 11_telegram-nut.gs)
+  if (e && e.parameter && e.parameter.tg) return xuLyTelegram(e);
   return xuLyAnToan(() => {
     const duLieu = JSON.parse((e && e.postData && e.postData.contents) || "{}");
     switch (duLieu.hanhDong) {

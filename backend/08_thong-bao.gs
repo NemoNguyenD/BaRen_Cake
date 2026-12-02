@@ -23,7 +23,8 @@ function baoDonMoi(don) {
     console.error("Gửi email lỗi", err);
   }
   try {
-    guiTelegram(noiDungTelegram(don));
+    // Có bật nút bấm (11_telegram-nut.gs) thì gắn 4 nút đổi trạng thái dưới tin
+    guiTelegram(noiDungTelegram(don), undefined, nutBamDangBat() ? banPhimDon(don.maDon, "day-du") : undefined);
   } catch (err) {
     console.error("Gửi Telegram lỗi", err);
   }
@@ -49,7 +50,8 @@ function noiDungTelegram(don) {
 
 // Gửi 1 tin nhắn. Chưa cài Telegram thì bỏ qua. Trả về true nếu gửi được.
 // chatIdRieng: gửi tới chat khác (vd chat riêng nhận báo lỗi); bỏ trống = nhóm báo đơn.
-function guiTelegram(noiDung, chatIdRieng) {
+// banPhim: nút bấm dưới tin (inline_keyboard), không bắt buộc.
+function guiTelegram(noiDung, chatIdRieng, banPhim) {
   const kho = PropertiesService.getScriptProperties();
   const token = kho.getProperty(KHOA_TELEGRAM.token);
   const chatId = chatIdRieng || kho.getProperty(KHOA_TELEGRAM.chatId);
@@ -57,7 +59,9 @@ function guiTelegram(noiDung, chatIdRieng) {
 
   const phanHoi = UrlFetchApp.fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
     method: "post",
-    payload: { chat_id: chatId, text: noiDung, parse_mode: "HTML", disable_web_page_preview: "true" },
+    payload: Object.assign(
+      { chat_id: chatId, text: noiDung, parse_mode: "HTML", disable_web_page_preview: "true" },
+      banPhim ? { reply_markup: JSON.stringify(banPhim) } : {}),
     muteHttpExceptions: true,
   });
   const kq = JSON.parse(phanHoi.getContentText() || "{}");
@@ -83,6 +87,9 @@ function caiTelegram() {
     return;
   }
 
+  // Đang bật nút bấm (webhook) thì Telegram không cho đọc tin nhắn qua getUpdates → tạm gỡ, cài xong đặt lại
+  goiTelegram("deleteWebhook", {}, token);
+
   // Bước 2: lấy chat ID từ tin nhắn bạn vừa gửi cho bot
   const b2 = ui.alert(
     "🔔 Cài báo đơn qua Telegram (2/2)",
@@ -99,6 +106,7 @@ function caiTelegram() {
 
   kho.setProperty(KHOA_TELEGRAM.token, token);
   kho.setProperty(KHOA_TELEGRAM.chatId, String(chat.id));
+  if (kho.getProperty(KHOA_NUT.biMat)) datWebhook(token);
   const ten = chat.title || [chat.first_name, chat.last_name].filter(Boolean).join(" ");
   const daGui = guiTelegram(`✅ Đã kết nối! Đơn mới của tiệm sẽ báo vào đây (${maHoaHtml(ten)}).`);
   ui.alert(daGui

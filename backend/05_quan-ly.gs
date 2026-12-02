@@ -70,6 +70,11 @@ function onOpen() {
     .addItem("🔔 Gửi tin thử Telegram", "thuTelegram")
     .addItem("🔕 Tắt báo đơn Telegram", "tatTelegram")
     .addItem("⚠️ Thử báo lỗi hệ thống", "thuBaoLoi")
+    .addItem("📲 Bật nút bấm trên Telegram", "caiNutTelegram")
+    .addItem("👤 Duyệt người được bấm nút", "duyetNguoiBam")
+    .addItem("👤 Xóa quyền bấm nút", "xoaQuyenBam")
+    .addItem("📲 Kiểm tra nút bấm", "kiemTraNutTelegram")
+    .addItem("📲 Tắt nút bấm trên Telegram", "tatNutTelegram")
     .addSeparator()
     .addItem("Làm mới menu trên web ngay", "lamMoiMenu")
     .addToUi();
