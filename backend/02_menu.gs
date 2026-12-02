@@ -52,7 +52,12 @@ function chuyenDongBanKem(d) {
 // (chỉ 1 cỡ thì điền Cỡ 1 + Giá 1, các cột khác để trống)
 function chuyenDongBanh(d) {
   const kichCo = dsSoCo()
-    .map((i) => ({ ten: d["co" + i], gia: Number(d["gia" + i]) || 0 }))
+    .map((i) => {
+      const co = { ten: d["co" + i], gia: Number(d["gia" + i]) || 0 };
+      const pl = docPhanLoai(d["pl" + i]);
+      if (pl.length) co.phanLoai = pl;
+      return co;
+    })
     .filter((c) => c.ten && c.gia > 0);
   return {
     id: d.id,
@@ -66,6 +71,14 @@ function chuyenDongBanh(d) {
     bieuTuong: d.bieuTuong,
     nhan: d.nhan,
   };
+}
+
+// Ô phân loại "Hộp giấy; Hộp mica=20000; Hộp gỗ = 50.000" → [{ ten, them }]
+function docPhanLoai(o) {
+  return String(o || "").split(";").map((s) => s.trim()).filter(Boolean).map((s) => {
+    const [ten, gia] = s.split("=");
+    return { ten: ten.trim(), them: Number(String(gia || "").replace(/[^\d]/g, "")) || 0 };
+  }).filter((p) => p.ten).slice(0, 10);
 }
 
 // Sheet "Cai dat": cột A = mã, cột B = giá trị

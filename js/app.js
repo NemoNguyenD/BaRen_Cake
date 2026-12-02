@@ -267,8 +267,8 @@ function veDanhSachBanh() {
 
 // HTML của 1 thẻ bánh
 function htmlTheBanh(banh) {
-  const giaThapNhat = Math.min(...banh.kichCo.map((c) => c.gia));
-  const nhieuCo = banh.kichCo.length > 1 ? "Từ " : "";
+  const giaThapNhat = Math.min(...banh.kichCo.map(giaThapNhatCuaCo));
+  const nhieuCo = banh.kichCo.length > 1 || banh.kichCo.some((c) => (c.phanLoai || []).some((p) => p.them > 0)) ? "Từ " : "";
   return `
     <article class="the" data-id="${banh.id}" tabindex="0" role="button" aria-label="Xem ${anToan(banh.ten)}">
       ${banh.nhan ? `<span class="the__nhan">${anToan(banh.nhan)}</span>` : ""}
@@ -286,6 +286,34 @@ function htmlTheBanh(banh) {
 }
 
 /* ---------- 4. HỘP CHI TIẾT BÁNH ---------- */
+
+// Phân loại (vd hộp giấy / hộp mica) của 1 cỡ. Không có → []
+function phanLoaiCuaCo(co) {
+  return (co && co.phanLoai) || [];
+}
+function giaThapNhatCuaCo(co) {
+  const pl = phanLoaiCuaCo(co);
+  return co.gia + (pl.length ? Math.min(...pl.map((p) => p.them || 0)) : 0);
+}
+// Giá + chữ hiển thị của 1 cỡ + phân loại đã chọn
+function giaVaTenCo(co, viTriPL) {
+  const pl = phanLoaiCuaCo(co)[viTriPL || 0];
+  return pl ? { gia: co.gia + (pl.them || 0), ten: `${co.ten} · ${pl.ten}` } : { gia: co.gia, ten: co.ten };
+}
+// Ô chọn phân loại cho cỡ đang chọn (ẩn nếu cỡ đó không có phân loại)
+function htmlPhanLoai(co) {
+  const pl = phanLoaiCuaCo(co);
+  if (!pl.length) return "";
+  return `
+        <h4>Phân loại</h4>
+        <div class="chon-co chon-co--phan-loai">
+          ${pl.map((p, i) => `
+            <label class="chon-co__muc">
+              <input type="radio" name="phanLoai" value="${i}" ${i === 0 ? "checked" : ""}>
+              <span>${anToan(p.ten)}<b>${p.them ? "+" + dinhDangTien(p.them) : "Không thêm tiền"}</b></span>
+            </label>`).join("")}
+        </div>`;
+}
 
 function moChiTiet(id) {
   const banh = DANH_SACH_BANH.find((b) => b.id === id);
@@ -307,6 +335,8 @@ function moChiTiet(id) {
         <ul class="thanh-phan">${banh.thanhPhan.map((tp) => `<li>${anToan(tp)}</li>`).join("")}</ul>
 
         <h4>Chọn cỡ</h4>${htmlChonCo(banh.kichCo, "kichCo")}
+        <div id="khungPhanLoai">${htmlPhanLoai(banh.kichCo[0])}</div>
+        <p class="gia chi-tiet__gia" id="giaDangChon"></p>
 
         <div class="them-gio">
           <div class="so-luong">
@@ -326,10 +356,29 @@ function moChiTiet(id) {
       $("soLuongChon").textContent = soLuong;
     })
   );
-  $("nutThemGio").addEventListener("click", () => {
+  // Cỡ + phân loại đang chọn
+  const dangChon = () => {
     const viTri = Number(document.querySelector('input[name="kichCo"]:checked').value);
+    const o = document.querySelector('input[name="phanLoai"]:checked');
     const co = banh.kichCo[viTri];
-    themVaoGio({ ma: banh.id + "|" + viTri, loaiMon: "banh", id: banh.id, viTriCo: viTri, ten: banh.ten, chiTiet: co.ten, gia: co.gia }, soLuong);
+    const viTriPL = phanLoaiCuaCo(co).length ? Number(o ? o.value : 0) : null;
+    return { viTri, viTriPL, co, ...giaVaTenCo(co, viTriPL) };
+  };
+  const capNhatGia = () => {
+    const c = dangChon();
+    $("giaDangChon").textContent = phanLoaiCuaCo(c.co).length ? `${c.ten}: ${dinhDangTien(c.gia)}` : "";
+  };
+  // Đổi cỡ → vẽ lại phân loại của cỡ đó
+  $("noiDungChiTiet").onchange = (e) => {
+    if (e.target.name === "kichCo") $("khungPhanLoai").innerHTML = htmlPhanLoai(banh.kichCo[Number(e.target.value)]);
+    if (e.target.name === "kichCo" || e.target.name === "phanLoai") capNhatGia();
+  };
+  capNhatGia();
+
+  $("nutThemGio").addEventListener("click", () => {
+    const c = dangChon();
+    const ma = banh.id + "|" + c.viTri + (c.viTriPL !== null ? "|" + c.viTriPL : "");
+    themVaoGio({ ma, loaiMon: "banh", id: banh.id, viTriCo: c.viTri, viTriPL: c.viTriPL, ten: banh.ten, chiTiet: c.ten, gia: c.gia }, soLuong);
     $("hopChiTiet").close();
   });
 
@@ -469,7 +518,12 @@ function dongBoGioVoiMenu() {
       const banh = DANH_SACH_BANH.find((b) => b.id === m.id);
       const co = banh && banh.kichCo[m.viTriCo];
       if (!co) { coThayDoi = true; return false; } // bánh/cỡ không còn bán → bỏ khỏi giỏ
-      [ten, chiTiet, gia] = [banh.ten, co.ten, co.gia];
+      const coPL = phanLoaiCuaCo(co).length > 0;
+      if (coPL !== (m.viTriPL !== null && m.viTriPL !== undefined) || (coPL && !phanLoaiCuaCo(co)[m.viTriPL])) {
+        coThayDoi = true; return false; // phân loại đã đổi → bỏ, khách chọn lại
+      }
+      const g = giaVaTenCo(co, m.viTriPL);
+      [ten, chiTiet, gia] = [banh.ten, g.ten, g.gia];
     } else {
       const kem = HANG_BAN_KEM.find((k) => k.id === m.id);
       const co = kem && coCuaKem(kem)[m.viTriCo || 0];
@@ -703,7 +757,7 @@ async function xuLyDatBanh(e) {
     kq = await guiDonDatBanh({
       ...khach,
       website: du.website,
-      gioHang: gioHang.map((m) => ({ loai: m.loaiMon, id: m.id, viTriCo: m.viTriCo, soLuong: m.soLuong })),
+      gioHang: gioHang.map((m) => ({ loai: m.loaiMon, id: m.id, viTriCo: m.viTriCo, viTriPL: m.viTriPL, soLuong: m.soLuong })),
     });
     if (kq.ok) don = { ...khach, ...thongTinHoaDon, ...kq, daLuu: true };
   } else {

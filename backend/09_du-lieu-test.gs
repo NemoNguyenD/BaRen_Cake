@@ -37,11 +37,19 @@ function napDataTest() {
     "kem-tiramisu": [["24 cm", 720000], ["28 cm", 920000], ["2 tầng 16+24 cm", 1500000]],                  // 5 cỡ
     "bong-lan-trung-muoi": [["Hộp 12 miếng", 330000], ["Hộp 16 miếng", 430000], ["Hộp 20 miếng", 520000]], // 5 cỡ
   };
+  // Phân loại theo cỡ (vị trí 0 = cỡ 1). Cỡ không ghi = không có phân loại.
+  const PHAN_LOAI = {
+    "kem-xoai": ["Hộp giấy; Hộp mica=20000", "", "Hộp giấy; Hộp mica=30000; Hộp gỗ=80000"], // cỡ 2, 4 không có
+    "kem-red-velvet": ["Hộp giấy; Hộp tim đỏ=25000"],
+    "cuon-socola": ["Hộp giấy; Hộp quà có nơ=15000"],
+  };
   // Cột sheet Banh: id, tên, loại, mô tả, ý nghĩa, thành phần, cỡ1, giá1, cỡ2, giá2, cỡ3, giá3, ảnh, biểu tượng, nhãn, hiện, cỡ4, giá4, cỡ5, giá5
   const B = (id, ten, loai, moTa, yNghia, tp, co1, g1, co2, g2, bt, nhan) => {
     const ds = [[co1, g1], co2 ? [co2, g2] : null, ...(THEM_CO[id] || [])].filter(Boolean);
     const co = (i) => ds[i] || ["", ""];
-    return [TIEN_TO_TEST + id, ten, loai, moTa, yNghia, tp, ...co(0), ...co(1), ...co(2), "", bt, nhan || "", "Có", ...co(3), ...co(4)];
+    const pl = PHAN_LOAI[id] || [];
+    return [TIEN_TO_TEST + id, ten, loai, moTa, yNghia, tp, ...co(0), ...co(1), ...co(2), "", bt, nhan || "", "Có", ...co(3), ...co(4),
+      pl[0] || "", pl[1] || "", pl[2] || "", pl[3] || "", pl[4] || ""];
   };
   const dsBanh = [
     B("kem-xoai", "Bánh kem Xoài cát", "banh-kem", "Cốt vani, kem tươi, xoài cát Hòa Lộc chín thơm.", "Vị ngọt nhiệt đới – chúc một năm rực rỡ, may mắn.", "Bột mì; Trứng; Kem tươi; Xoài cát; Đường", "16 cm", 360000, "20 cm", 490000, "🥭", "Mới"),

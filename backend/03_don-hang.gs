@@ -97,7 +97,7 @@ function kiemTraKhach(k, caiDat) {
   return "";
 }
 
-// gioHang: [{ loai: "banh", id, viTriCo, soLuong } | { loai: "kem", id, viTriCo (bỏ trống = 0), soLuong }]
+// gioHang: [{ loai: "banh", id, viTriCo, viTriPL (phân loại, nếu cỡ có), soLuong } | { loai: "kem", id, viTriCo (bỏ trống = 0), soLuong }]
 function tinhGioHang(gioHang, menu) {
   if (!Array.isArray(gioHang) || gioHang.length === 0) return { loi: "Giỏ hàng đang trống." };
   if (gioHang.length > 30) return { loi: "Giỏ hàng quá nhiều món." };
@@ -113,8 +113,15 @@ function tinhGioHang(gioHang, menu) {
       const banh = menu.banh.find((b) => b.id === mon.id);
       const co = banh && banh.kichCo[Number(mon.viTriCo)];
       if (!co) return { loi: "Có bánh không còn bán hoặc đã đổi cỡ/giá." };
-      tienBanh += co.gia * soLuong;
-      dong.push(`${banh.ten} (${co.ten}) x${soLuong}`);
+      let gia = co.gia, ghiChuCo = co.ten;
+      if (co.phanLoai && co.phanLoai.length) {
+        const pl = co.phanLoai[Number(mon.viTriPL) || 0];
+        if (!pl) return { loi: "Có bánh đã đổi phân loại, vui lòng chọn lại." };
+        gia += pl.them;
+        ghiChuCo += `, ${pl.ten}`;
+      }
+      tienBanh += gia * soLuong;
+      dong.push(`${banh.ten} (${ghiChuCo}) x${soLuong}`);
     } else if (mon.loai === "kem") {
       const kem = menu.banKem.find((k) => k.id === mon.id);
       const co = kem && kem.kichCo[Number(mon.viTriCo) || 0];

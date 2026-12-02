@@ -17,6 +17,10 @@ const COT_BANG = {
     ["anh", "Ảnh (nhiều ảnh cách nhau dấu ;)"], ["bieuTuong", "Biểu tượng"], ["nhan", "Nhãn"], ["hien", "Hiện trên web"],
     // Cột thêm sau (nằm cuối để không xô lệch dữ liệu cũ)
     ["co4", "Cỡ 4"], ["gia4", "Giá 4"], ["co5", "Cỡ 5"], ["gia5", "Giá 5"],
+    // Phân loại của từng cỡ (vd hộp đựng). Ghi: Hộp giấy; Hộp mica=20000  (không ghi giá = không cộng thêm)
+    // Để trống = cỡ đó không có phân loại. Khách bắt buộc chọn 1, giá cộng thêm tính vào tiền bánh (có cọc).
+    ["pl1", "Phân loại cỡ 1 (vd: Hộp giấy; Hộp mica=20000)"], ["pl2", "Phân loại cỡ 2"], ["pl3", "Phân loại cỡ 3"],
+    ["pl4", "Phân loại cỡ 4"], ["pl5", "Phân loại cỡ 5"],
   ],
   [SHEET.BAN_KEM]: [
     ["id", "Mã"], ["ten", "Tên"], ["gia", "Giá"], ["moTa", "Mô tả"], ["bieuTuong", "Biểu tượng"],

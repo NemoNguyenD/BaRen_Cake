@@ -12,6 +12,7 @@
      yNghia    : câu chuyện / ý nghĩa của bánh (hiện khi bấm xem chi tiết)
      thanhPhan : danh sách thành phần
      kichCo    : các cỡ bánh và giá (đồng). Chỉ 1 cỡ thì để 1 dòng
+                 Cỡ có phân loại (vd hộp): thêm phanLoai: [{ ten: "Hộp giấy", them: 0 }, { ten: "Hộp mica", them: 20000 }]
      anh       : ảnh bánh. Để "" sẽ hiện ảnh minh họa (emoji).
                  1 ảnh   : "anh/kem-dau-tay.jpg"
                  Nhiều ảnh: ["anh/kem-dau-tay-1.jpg", "anh/kem-dau-tay-2.jpg", "anh/kem-dau-tay-3.jpg"]
@@ -37,7 +38,7 @@ const DANH_SACH_BANH = [
     yNghia: "Dâu tây đỏ tượng trưng cho tình yêu và sự ngọt ngào – món quà hợp cho sinh nhật người thương hoặc kỷ niệm ngày yêu nhau.",
     thanhPhan: ["Bột mì", "Trứng gà ta", "Kem tươi whipping", "Dâu tây Đà Lạt", "Đường ít ngọt", "Vani tự nhiên"],
     kichCo: [
-      { ten: "16 cm (4–6 người)", gia: 350000 },
+      { ten: "16 cm (4–6 người)", gia: 350000, phanLoai: [{ ten: "Hộp giấy", them: 0 }, { ten: "Hộp mica", them: 20000 }] },
       { ten: "20 cm (8–10 người)", gia: 480000 },
       { ten: "24 cm (12–15 người)", gia: 650000 },
       { ten: "28 cm (18–20 người)", gia: 850000 },

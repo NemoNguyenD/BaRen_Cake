@@ -20,6 +20,7 @@ const DO_RONG_COT = {
   hoTen: 150, soDienThoai: 120, diaChiGiao: 220, monHang: 300, chuTrenBanh: 160, ghiChu: 200, ghiChuTiem: 200,
   thoiGianDat: 140, giaiThich: 360, giaTri: 140, khoan: 200,
   co1: 150, co2: 110, co3: 110, co4: 110, co5: 110,
+  pl1: 220, pl2: 180, pl3: 180, pl4: 180, pl5: 180,
   soCo: 70, loai: 110, hien: 90, bieuTuong: 80, nhan: 90, thuTu: 70,
 };
 // Cột chữ dài: cắt gọn trong ô (không làm dòng cao lên)
