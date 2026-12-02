@@ -1,5 +1,7 @@
 # BaRem cake – web đặt bánh
 
+📘 **Vận hành hằng ngày, sửa menu, bảo mật, xử lý sự cố: xem [HUONG-DAN-VAN-HANH.md](HUONG-DAN-VAN-HANH.md)**
+
 | Nhánh | Dùng để | Địa chỉ |
 |---|---|---|
 | `main` | **Web chính** cho khách | https://nemonguyend.github.io/barem-cake/ |
