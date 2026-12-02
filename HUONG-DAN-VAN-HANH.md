@@ -94,7 +94,7 @@ Tên tiệm, số điện thoại, Zalo, địa chỉ, giờ mở cửa, **tài 
 
 - Thêm bánh mới → dòng mới **tự xuất hiện** trong `Gia von`.
 - Sang năm mới hoặc bảng bị `#ERROR!` / lộn xộn → **🎂 → 🛠 Sửa lỗi công thức & sắp xếp bảng** (giữ nguyên số bạn đã nhập).
-- Lưu ý: tiền **phân loại** (vd hộp mica +20.000) chưa tính vào giá vốn → nhập phần chênh vào cột "Bao bì, hộp" nếu muốn chính xác.
+- **Phân loại** (vd hộp mica +20.000) có dòng riêng trong `Gia von` (Loại = *Phân loại*, Số cỡ dạng `C1-P2` = cỡ 1, phân loại thứ 2): giá bán = tiền cộng thêm → nhập **phần vốn thêm** (vd tiền hộp mica) vào cột "Bao bì, hộp". Để trống = không tốn thêm.
 
 ---
 
@@ -115,6 +115,7 @@ Tin đơn mới có nút **💰 Đã nhận cọc · 👨‍🍳 Đang làm · �
 | `/homnay` | Đơn nhận bánh hôm nay |
 | `/chuacoc` | Đơn chưa nhận cọc |
 | `/don DB261205-003` | Xem 1 đơn + nút đổi trạng thái (dùng cho đơn cũ) |
+| `/tudong` | Bật/tắt nhắc cọc & tự hủy đơn |
 | `/xinquyen` | Xin quyền bấm nút |
 
 - Bật lần đầu: 🎂 → **📲 Bật nút bấm trên Telegram** → dán link Web App của **chính Sheet đó** (`linkBackend` trong `cau-hinh.js` cho Sheet chính).
@@ -122,6 +123,14 @@ Tin đơn mới có nút **💰 Đã nhận cọc · 👨‍🍳 Đang làm · �
 - Không chạy: 🎂 → **📲 Kiểm tra nút bấm** (xem lỗi gần nhất).
 - **1 bot chỉ nối với 1 Sheet.** Bật ở Sheet test để thử xong → nhớ bật lại ở Sheet chính. Nút của Sheet này bấm ở Sheet kia sẽ bị từ chối (không đổi nhầm đơn).
 - Đổi mã bot / cài lại Telegram bằng menu 🔔 → nút bấm tự nối lại.
+
+### Nhắc cọc & tự hủy đơn (quét mỗi ngày 12h và 19h)
+Cài 1 lần: 🎂 → **⏰ Cài quét đơn mỗi ngày (12h, 19h)** (lần đầu Google hỏi quyền chạy theo giờ → Cho phép).
+Mỗi lần quét, xét đơn *Mới / Đã xác nhận* chưa tick cọc:
+- Đặt quá **3 ngày** → **tự hủy** (trạng thái "Đã hủy", ghi lý do vào *Ghi chú của tiệm*).
+- Còn lại → bot gửi 1 tin liệt kê đơn chưa cọc, kèm "tự hủy sau N ngày".
+
+Bật/tắt từng mục **ngay trên Telegram**: gõ `/tudong` → bấm *Bật/Tắt ⏰ nhắc cọc* hoặc *Bật/Tắt ❌ tự hủy* (tin ghi lại ai bấm). Gỡ hẳn: 🎂 → ⏰ Gỡ quét đơn tự động. Đổi giờ quét / số ngày: `NHAC_COC` trong `backend/12_nhac-coc.gs`.
 
 **Bảo mật Telegram:**
 - **Không gửi mã bot (token) cho ai**, kể cả qua chat. Lỡ lộ → BotFather → `/revoke` → cài lại bằng menu 🔔.

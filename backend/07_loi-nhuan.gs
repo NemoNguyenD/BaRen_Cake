@@ -140,6 +140,12 @@ function dongBoGiaVon() {
     });
   });
   // Phụ kiện: cỡ 1 dùng số cỡ 0 (giữ như bản cũ), cỡ 2..5 dùng số cỡ 2..5
+  // Phân loại của bánh (vd hộp mica): 1 dòng riêng, giá bán = tiền cộng thêm, bạn nhập phần vốn thêm
+  const dsPL = dsPhanLoaiGiaVon();
+  Object.values(dsPL).forEach((pl) => {
+    if (!daCo.has(`${pl.ma}|${pl.soCo}`)) canThem.push(pl);
+  });
+  capNhatDongPhanLoai(gv, dsPL);
   docBang(SHEET.BAN_KEM).filter((k) => k.id).forEach((k) => {
     if (!daCo.has(`${k.id}|0`)) canThem.push({ ma: k.id, loai: "Bán kèm", soCo: 0 });
     dsSoCo().slice(1).forEach((i) => {
@@ -152,24 +158,56 @@ function dongBoGiaVon() {
   ghiBang(gv, dongDau, canThem.map((mon, i) => dongGiaVon(mon, dongDau + i)));
 }
 
+// Mọi phân loại đang có trong sheet Banh → { "ma|C1-P2": { ma, loai, soCo, tenCo, giaBan } }
+// Số cỡ ghi dạng chữ "C1-P2" (cỡ 1, phân loại thứ 2) để Sheet không tự đổi thành ngày.
+function dsPhanLoaiGiaVon() {
+  const ds = {};
+  docBang(SHEET.BANH).filter((b) => b.id).forEach((b) => {
+    dsSoCo().forEach((i) => {
+      if (!b["co" + i]) return;
+      docPhanLoai(b["pl" + i]).forEach((pl, j) => {
+        const soCo = `C${i}-P${j + 1}`;
+        ds[`${b.id}|${soCo}`] = { ma: b.id, loai: "Phân loại", soCo, tenCo: `${b["co" + i]} · ${pl.ten}`, giaBan: pl.them };
+      });
+    });
+  });
+  return ds;
+}
+
+// Dòng phân loại đã có trong Gia von: cập nhật lại tên + giá cộng thêm theo sheet Banh
+function capNhatDongPhanLoai(gv, dsPL) {
+  const GV = SHEET.GIA_VON;
+  if (gv.getLastRow() < 2) return;
+  const [cMa, cLoai, cSo, cTen, cGia] = ["ma", "loai", "soCo", "tenCo", "giaBan"].map((t) => cotSo(GV, t));
+  const giaTri = gv.getRange(2, 1, gv.getLastRow() - 1, COT_BANG[GV].length).getValues();
+  giaTri.forEach((d, i) => {
+    if (d[cLoai - 1] !== "Phân loại") return;
+    const pl = dsPL[`${d[cMa - 1]}|${d[cSo - 1]}`];
+    const ten = pl ? pl.tenCo : "(đã xóa)", gia = pl ? pl.giaBan : "";
+    if (d[cTen - 1] !== ten) gv.getRange(i + 2, cTen).setValue(ten);
+    if (d[cGia - 1] !== gia) gv.getRange(i + 2, cGia).setValue(gia);
+  });
+}
+
 // Giá trị + công thức của 1 dòng sheet "Gia von"
 function dongGiaVon(mon, r) {
   const GV = SHEET.GIA_VON, B = SHEET.BANH, K = SHEET.BAN_KEM;
   const c = (t) => `${cotChu(GV, t)}${r}`;
-  const laBanh = mon.loai === "Bánh";
+  const laPL = mon.loai === "Phân loại";
+  const laBanh = mon.loai === "Bánh" || laPL;
   const tim = laBanh ? `MATCH($A${r},${caCot(B, "id")},0)` : `MATCH($A${r},${caCot(K, "id")},0)`;
   const congThuc = {
     ma: mon.ma,
     ten: laBanh ? `=IFERROR(INDEX(${caCot(B, "ten")},${tim}),"(đã xóa)")` : `=IFERROR(INDEX(${caCot(K, "ten")},${tim}),"(đã xóa)")`,
     loai: mon.loai,
     soCo: mon.soCo,
-    tenCo: laBanh
+    tenCo: laPL ? mon.tenCo : laBanh
       ? `=IFERROR(INDEX(CHOOSE($D${r},${cacCot(B, "co")}),${tim}),"")`
       : `=IFERROR(INDEX(CHOOSE(MAX(1,$D${r}),${cacCot(K, "co")}),${tim}),"")`,
-    giaBan: laBanh
+    giaBan: laPL ? mon.giaBan : laBanh
       ? `=IFERROR(INDEX(CHOOSE($D${r},${cacCot(B, "gia")}),${tim}),"")`
       : `=IFERROR(INDEX(CHOOSE(MAX(1,$D${r}),${caCot(K, "gia")},${cacCot(K, "gia", 2)}),${tim}),"")`,
-    nlCongThuc: `=SUMIFS(${caCot(SHEET.CONG_THUC, "thanhTien")},${caCot(SHEET.CONG_THUC, "maBanh")},$A${r},${caCot(SHEET.CONG_THUC, "soCo")},$D${r})`,
+    nlCongThuc: laPL ? "" : `=SUMIFS(${caCot(SHEET.CONG_THUC, "thanhTien")},${caCot(SHEET.CONG_THUC, "maBanh")},$A${r},${caCot(SHEET.CONG_THUC, "soCo")},$D${r})`,
     nlNhapTay: "",
     baoBi: "",
     nhanCong: "",
@@ -204,7 +242,11 @@ function tinhGiaVonDon(gioHang, menu) {
           : (menu.banKem.find((k) => k.id === mon.id) || {}).ten;
         thieu.push(ten || mon.id);
       }
-      giaVon += von * Math.floor(Number(mon.soLuong));
+      // Phân loại (vd hộp mica): cộng phần vốn thêm nếu bạn đã nhập (không có = 0, không báo thiếu)
+      const viTriPL = mon.viTriPL;
+      const vonPL = mon.loai === "banh" && viTriPL !== null && viTriPL !== undefined && viTriPL !== ""
+        ? bang[`${mon.id}|C${viTri + 1}-P${Number(viTriPL) + 1}`] || 0 : 0;
+      giaVon += (von + vonPL) * Math.floor(Number(mon.soLuong));
     });
     return { giaVon, thieu };
   } catch (err) {

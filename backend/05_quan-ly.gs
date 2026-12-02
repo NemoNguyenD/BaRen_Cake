@@ -75,6 +75,8 @@ function onOpen() {
     .addItem("👤 Xóa quyền bấm nút", "xoaQuyenBam")
     .addItem("📲 Kiểm tra nút bấm", "kiemTraNutTelegram")
     .addItem("📲 Tắt nút bấm trên Telegram", "tatNutTelegram")
+    .addItem("⏰ Cài quét đơn mỗi ngày (12h, 19h)", "batNhacCoc")
+    .addItem("⏰ Gỡ quét đơn tự động", "tatNhacCoc")
     .addSeparator()
     .addItem("Làm mới menu trên web ngay", "lamMoiMenu")
     .addToUi();

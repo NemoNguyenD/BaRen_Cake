@@ -57,8 +57,8 @@ function sapXepGiaVon() {
   const daGap = new Set();
   const dsMon = [];
   docBang(GV).filter((d) => d.ma).forEach((d) => {
-    const loai = d.loai === "Bán kèm" ? "Bán kèm" : "Bánh";
-    const soCo = Number(d.soCo) || 0;
+    const loai = ["Bán kèm", "Phân loại"].includes(d.loai) ? d.loai : "Bánh";
+    const soCo = loai === "Phân loại" ? String(d.soCo) : Number(d.soCo) || 0;
     const khoa = `${d.ma}|${soCo}`;
     if (daGap.has(khoa)) return;
     daGap.add(khoa);
@@ -66,15 +66,28 @@ function sapXepGiaVon() {
     COT_NHAP_GIA_VON.forEach((t) => (nhap[t] = typeof d[t] === "string" && d[t].startsWith("#") ? "" : d[t]));
     dsMon.push({ ma: d.ma, loai, soCo, nhap });
   });
+  // Dòng phân loại: lấy tên + giá cộng thêm mới nhất từ sheet Banh
+  const dsPL = dsPhanLoaiGiaVon();
+  dsMon.filter((m) => m.loai === "Phân loại").forEach((m) => {
+    const pl = dsPL[`${m.ma}|${m.soCo}`];
+    m.tenCo = pl ? pl.tenCo : "(đã xóa)";
+    m.giaBan = pl ? pl.giaBan : "";
+  });
 
   const viTri = (m) => {
-    const v = thuTu[`${m.loai}|${m.ma}`];
+    const v = thuTu[`${m.loai === "Bán kèm" ? "Bán kèm" : "Bánh"}|${m.ma}`];
     return v === undefined ? 1e6 : v; // món đã xóa khỏi menu xuống cuối
   };
+  // Thứ tự trong 1 bánh: cỡ 1, phân loại của cỡ 1, cỡ 2, phân loại của cỡ 2...
+  const thuTuCo = (m) => {
+    const pl = String(m.soCo).match(/^C(\d+)-P(\d+)$/);
+    return pl ? Number(pl[1]) + Number(pl[2]) / 100 : m.soCo || 1;
+  };
+  const nhom = (m) => (m.loai === "Bán kèm" ? 1 : 0); // bánh + phân loại trước, bán kèm sau
   dsMon.sort((a, b) =>
-    (a.loai === b.loai ? 0 : a.loai === "Bánh" ? -1 : 1) ||
+    nhom(a) - nhom(b) ||
     viTri(a) - viTri(b) || String(a.ma).localeCompare(String(b.ma)) ||
-    (a.soCo || 1) - (b.soCo || 1));
+    thuTuCo(a) - thuTuCo(b));
 
   // Xóa nội dung cũ rồi ghi lại (công thức đúng cú pháp)
   const soCot = COT_BANG[GV].length;

@@ -116,9 +116,26 @@ function duocPhep(nguoi) {
 function xuLyNutBam(cq) {
   const traLoi = (chu, canhBao) => goiTelegram("answerCallbackQuery", { callback_query_id: cq.id, text: chu, show_alert: Boolean(canhBao) });
   const [loai, maSheet, maDon, viec] = String(cq.data || "").split("|");
-  if (loai !== "tt" || !cq.message) return traLoi("");
+  if (!["tt", "cd"].includes(loai) || !cq.message) return traLoi("");
   if (maSheet !== maSheetNgan()) return traLoi("Nút này thuộc Sheet khác (bản test?) – không đổi được ở đây.", true);
   if (!duocPhep(cq.from)) return traLoi("⛔ Bạn chưa được cấp quyền. Gõ /xinquyen trong nhóm để xin.", true);
+
+  // Công tắc tự động (lệnh /tudong): cd|<sheet>|nhac  hoặc  cd|<sheet>|huy
+  if (loai === "cd") {
+    const congTac = maDon; // vị trí thứ 3 = tên công tắc
+    if (!KHOA_TU_DONG[congTac]) return traLoi("");
+    const batMoi = !congTacBat(congTac);
+    datCongTac(congTac, batMoi);
+    const luc = Utilities.formatDate(new Date(), "Asia/Ho_Chi_Minh", "dd/MM HH:mm");
+    goiTelegram("editMessageText", {
+      chat_id: cq.message.chat.id, message_id: cq.message.message_id, parse_mode: "HTML",
+      text: noiDungTuDong() + `
+
+👤 ${maHoaHtml(tenNguoi(cq.from))} ${batMoi ? "bật" : "tắt"} ${congTac === "nhac" ? "nhắc cọc" : "tự hủy"} lúc ${luc}`,
+      reply_markup: banPhimTuDong(),
+    });
+    return traLoi(`${congTac === "nhac" ? "Nhắc cọc" : "Tự hủy"}: ${batMoi ? "BẬT" : "TẮT"}`);
+  }
 
   const tin = { chat_id: cq.message.chat.id, message_id: cq.message.message_id };
 
@@ -212,12 +229,14 @@ function xuLyLenh(tin) {
     ghiDs(KHOA_NUT.xinQuyen, ds);
     return gui(`📝 ${maHoaHtml(tenNguoi(tin.from))} đã xin quyền.\nChủ tiệm vào Sheet: 🎂 Tiệm bánh → 👤 Duyệt người được bấm nút.`);
   }
-  if (!["/homnay", "/chuacoc", "/don", "/giup", "/start"].includes(lenh)) return; // lệnh lạ → im lặng
+  if (!["/homnay", "/chuacoc", "/don", "/tudong", "/giup", "/start"].includes(lenh)) return; // lệnh lạ → im lặng
   if (!duocPhep(tin.from)) return gui("⛔ Bạn chưa được cấp quyền. Gõ /xinquyen để xin.");
 
   if (lenh === "/giup" || lenh === "/start") {
-    return gui("<b>Lệnh của bot BaRem</b>\n/homnay – đơn nhận bánh hôm nay\n/chuacoc – đơn chưa nhận cọc\n/don DB261205-003 – xem 1 đơn + nút đổi trạng thái\n/xinquyen – xin quyền bấm nút");
+    return gui("<b>Lệnh của bot BaRem</b>\n/homnay – đơn nhận bánh hôm nay\n/chuacoc – đơn chưa nhận cọc\n/don DB261205-003 – xem 1 đơn + nút đổi trạng thái\n/tudong – bật/tắt nhắc cọc &amp; tự hủy đơn\n/xinquyen – xin quyền bấm nút");
   }
+
+  if (lenh === "/tudong") return gui(noiDungTuDong(), banPhimTuDong());
 
   if (lenh === "/don") {
     const ma = String(phanSau[0] || "").toUpperCase();
@@ -285,6 +304,7 @@ function caiNutTelegram() {
       { command: "chuacoc", description: "Đơn chưa nhận cọc" },
       { command: "don", description: "Xem 1 đơn: /don DB261205-003" },
       { command: "xinquyen", description: "Xin quyền bấm nút" },
+      { command: "tudong", description: "Bật/tắt nhắc cọc & tự hủy đơn" },
       { command: "giup", description: "Danh sách lệnh" },
     ],
   });
