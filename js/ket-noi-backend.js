@@ -64,7 +64,7 @@ async function guiDonQuaEmail(don) {
   const tien = (so) => Number(so || 0).toLocaleString("vi-VN") + "đ";
   const duLieu = {
     access_key: CAU_HINH.web3formsKey,
-    subject: `🎂 Đơn mới ${don.maDon} – ${don.hoTen} – nhận ${dinhDangNgayVN(don.ngayNhan)} ${don.gioNhan}`,
+    subject: `${typeof LA_BAN_TEST !== "undefined" && LA_BAN_TEST ? "🧪 [TEST] " : ""}🎂 Đơn mới ${don.maDon} – ${don.hoTen} – nhận ${dinhDangNgayVN(don.ngayNhan)} ${don.gioNhan}`,
     from_name: CAU_HINH.tenTiem,
     botcheck: "", // ô chống bot của Web3Forms
     "Mã đơn": don.maDon,
@@ -98,5 +98,21 @@ async function guiDonQuaEmail(don) {
     return { ok: false, loi: "Không kết nối được máy chủ." };
   } finally {
     clearTimeout(hen);
+  }
+}
+
+/* ---------- Báo đơn mới qua Telegram (trạm Cloudflare Worker) ---------- */
+// Gửi kiểu "bắn rồi quên": lỗi Telegram không ảnh hưởng tới đơn của khách.
+function baoDonTelegram(don) {
+  if (!CAU_HINH.linkTelegram) return;
+  try {
+    fetch(CAU_HINH.linkTelegram, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...don, ngayNhanVN: dinhDangNgayVN(don.ngayNhan) }),
+      keepalive: true, // vẫn gửi xong dù khách đóng trang ngay
+    }).catch((err) => console.warn("Báo Telegram lỗi:", err));
+  } catch (err) {
+    console.warn("Báo Telegram lỗi:", err);
   }
 }

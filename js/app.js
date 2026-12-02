@@ -126,6 +126,10 @@ function thoiDiemVN() {
 const TEN_GOI = CAU_HINH.tenGoi || "Rem";
 const TEN_LON = CAU_HINH.tenLon || "BaRem";
 
+// BẢN THỬ NGHIỆM: web chạy ở đường dẫn .../test/ (nhánh Test trên GitHub) hoặc cau-hinh.js có banTest: true.
+// Khi đó: hiện băng "BẢN THỬ NGHIỆM", mã đơn có chữ TEST-, email/Telegram ghi rõ là đơn thử.
+const LA_BAN_TEST = /\/test\//i.test(location.pathname) || CAU_HINH.banTest === true;
+
 // Khung giờ nhận bánh (có thể khai báo gioNhanTu / gioNhanDen trong cau-hinh.js)
 const GIO_NHAN = { tu: CAU_HINH.gioNhanTu || "08:00", den: CAU_HINH.gioNhanDen || "20:00" };
 
@@ -167,7 +171,7 @@ function thongBao(noiDung) {
 /* ---------- 2. ĐIỀN THÔNG TIN TIỆM ---------- */
 
 function dienThongTinTiem() {
-  document.title = CAU_HINH.tenTiem;
+  document.title = (LA_BAN_TEST ? "[TEST] " : "") + CAU_HINH.tenTiem;
   document.querySelectorAll("[data-ten-tiem]").forEach((el) => (el.textContent = CAU_HINH.tenTiem));
   $("khauHieu").textContent = CAU_HINH.khauHieu;
   $("diaChi").textContent = "📍 " + CAU_HINH.diaChi;
@@ -483,7 +487,7 @@ function capNhatGio() {
     <div><span>Tổng tạm tính</span><b>${dinhDangTien(tamTinh + phiGiao)}</b></div>
     ${CAU_HINH.phanTramCoc > 0 && tienBanh > 0 ? `<div class="tong__coc"><span>Cọc ${CAU_HINH.phanTramCoc}% tiền bánh</span><b>${dinhDangTien(tienCoc)}</b></div>` : ""}
     ${coBanhTrongGio() ? htmlNhacHoaQua(tienKem) : htmlSotBanh()}
-    ${trangThaiTiem.ngungNhanDon ? `<p class="loi">${anToan(trangThaiTiem.thongBao || `${TEN_GOI} đang tạm ngưng nhận đơn online, vui lòng gọi điện.`)}</p>` : ""}`;
+    ${trangThaiTiem.ngungNhanDon ? `<p class="bang-tam-ngung bang-tam-ngung--gio">🌙 ${anToan(cauNgungNhanDon())}</p>` : ""}`;
   // Chưa có bánh thì chưa cần điền thông tin nhận bánh
   $("formDat").hidden = trangThaiTiem.ngungNhanDon || !coBanhTrongGio();
 }
@@ -509,7 +513,7 @@ function taoMaDonTam() {
   const n = new Date();
   const hai = (so) => String(so).padStart(2, "0");
   const ngay = String(n.getFullYear()).slice(2) + hai(n.getMonth() + 1) + hai(n.getDate());
-  return `DB${ngay}-${hai(n.getHours())}${hai(n.getMinutes())}${hai(Math.floor(Math.random() * 100))}`;
+  return `${LA_BAN_TEST ? "TEST-" : ""}DB${ngay}-${hai(n.getHours())}${hai(n.getMinutes())}${hai(Math.floor(Math.random() * 100))}`;
 }
 
 function kiemTraForm(du) {
@@ -553,6 +557,12 @@ async function xuLyDatBanh(e) {
   const du = Object.fromEntries(new FormData(form));
 
   if (du.website) return; // ô bẫy bị điền → bot, bỏ qua
+
+  // 0a. Đang tạm ngưng nhận đơn
+  if (trangThaiTiem.ngungNhanDon) {
+    $("loiForm").textContent = cauNgungNhanDon();
+    return;
+  }
 
   // 0. Phụ kiện phải đặt kèm ít nhất 1 chiếc bánh
   if (!coBanhTrongGio()) {
@@ -645,6 +655,8 @@ async function xuLyDatBanh(e) {
   // 4b. Thành công: xác nhận + QR, xóa giỏ, nhớ đơn để khách xem lại
   donChoGuiLai = null;
   luuDonVuaDat(don);
+  // Báo Telegram cho Rem (khi dùng Google Sheet thì backend tự báo, không gửi trùng)
+  if (!coBackend() && don.daLuu) baoDonTelegram(don);
   datTrangThaiNut("binh-thuong");
   $("hopGio").close();
   hienXacNhan(don);
@@ -1038,7 +1050,40 @@ function ganSuKien() {
 }
 
 // Vẽ lại toàn bộ nội dung theo menu + cài đặt hiện tại
+// Câu báo tạm ngưng nhận đơn
+function cauNgungNhanDon() {
+  return trangThaiTiem.thongBao ||
+    `${TEN_GOI} đang tạm nghỉ nhận đơn online, hẹn gặp lại bạn sớm nhé! Cần gấp thì nhắn Zalo cho ${TEN_GOI} nha 💕`;
+}
+
+// Băng thông báo ngay dưới thanh đầu trang khi tạm ngưng
+function veBangTamNgung() {
+  let bang = $("bangTamNgung");
+  if (!trangThaiTiem.ngungNhanDon) { if (bang) bang.remove(); return; }
+  if (!bang) {
+    bang = document.createElement("div");
+    bang.id = "bangTamNgung";
+    bang.className = "bang-tam-ngung";
+    bang.setAttribute("role", "status");
+    document.querySelector(".dau-trang").after(bang);
+  }
+  bang.innerHTML = `<div class="khung">🌙 ${anToan(cauNgungNhanDon())}
+    ${CAU_HINH.zalo ? `<a href="https://zalo.me/${anToan(CAU_HINH.zalo)}" target="_blank" rel="noopener">💬 Zalo</a>` : ""}</div>`;
+}
+
+// Băng "BẢN THỬ NGHIỆM" trên cùng (chỉ ở bản test)
+function veBangTest() {
+  if (!LA_BAN_TEST || $("bangTest")) return;
+  const bang = document.createElement("div");
+  bang.id = "bangTest";
+  bang.className = "bang-test";
+  bang.textContent = "🧪 BẢN THỬ NGHIỆM – đơn đặt ở đây chỉ để kiểm tra web, Rem sẽ không làm bánh.";
+  document.querySelector(".dau-trang").before(bang);
+}
+
 function veLaiTatCa() {
+  veBangTest();
+  veBangTamNgung();
   if (dongBoGioVoiMenu()) thongBao("Giỏ hàng đã cập nhật theo menu mới");
   dienThongTinTiem();
   veNutLoai();
@@ -1055,6 +1100,9 @@ async function khoiDong() {
   hienNutDonVuaDat();
 
   if (!coBackend()) {
+    // Công tắc tạm ngưng trong cau-hinh.js (thiếu dòng nhanDon = vẫn nhận đơn)
+    trangThaiTiem.ngungNhanDon = CAU_HINH.nhanDon === false;
+    trangThaiTiem.thongBao = CAU_HINH.thongBaoNgung || "";
     veLaiTatCa(); // dùng menu dự phòng trong du-lieu/banh.js
     return;
   }
