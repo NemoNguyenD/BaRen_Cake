@@ -117,7 +117,7 @@ function taoBaoCaoNam(nam) {
     `=SUM(E${a}:E${b})`, `=SUM(F${a}:F${b})`, `=SUM(G${a}:G${b})`, `=IF(C${b + 1}=0,"",G${b + 1}/C${b + 1})`]);
 
   bc.getRange(dongDau, 1, 13, 1).setNumberFormat("@");
-  bc.getRange(dongDau, 1, 13, 8).setValues(dong);
+  ghiBang(bc, dongDau, dong);
   bc.getRange(dongDau, 3, 13, 5).setNumberFormat("#,##0");
   bc.getRange(dongDau, 8, 13, 1).setNumberFormat("0%");
   bc.getRange(b + 1, 1, 1, 8).setFontWeight("bold").setBackground("#fbeee6");
@@ -149,8 +149,7 @@ function dongBoGiaVon() {
   if (canThem.length === 0) return;
 
   const dongDau = gv.getLastRow() + 1;
-  gv.getRange(dongDau, 1, canThem.length, COT_BANG[GV].length)
-    .setValues(canThem.map((mon, i) => dongGiaVon(mon, dongDau + i)));
+  ghiBang(gv, dongDau, canThem.map((mon, i) => dongGiaVon(mon, dongDau + i)));
 }
 
 // Giá trị + công thức của 1 dòng sheet "Gia von"

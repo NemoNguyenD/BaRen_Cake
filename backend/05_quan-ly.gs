@@ -60,6 +60,7 @@ function onOpen() {
     .addItem("🧪 Xóa data mẫu (test)", "xoaDataTest")
     .addSeparator()
     .addItem("💰 Cập nhật bảng giá vốn & báo cáo", "capNhatLoiNhuan")
+    .addItem("🛠 Sửa lỗi công thức & sắp xếp bảng", "suaVaSapXep")
     .addSeparator()
     .addItem("🔔 Cài báo đơn qua Telegram", "caiTelegram")
     .addItem("🔔 Gửi tin thử Telegram", "thuTelegram")

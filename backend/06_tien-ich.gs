@@ -40,6 +40,22 @@ function docDong(ten, soDong) {
   return dt;
 }
 
+// Ghi nhiều dòng có lẫn công thức (chuỗi bắt đầu "=") vào sheet, bắt đầu từ cột A.
+// KHÔNG ghi công thức bằng setValues: Sheet tiếng Việt dùng dấu ";" nên công thức viết dấu ","
+// sẽ báo "Lỗi phân tích cú pháp". setFormula/setFormulas luôn hiểu dấu "," dù Sheet ngôn ngữ nào.
+function ghiBang(sheet, dongDau, dsDong) {
+  if (!dsDong.length) return;
+  const laCT = (v) => typeof v === "string" && v.startsWith("=");
+  const soDong = dsDong.length, soCot = dsDong[0].length;
+  sheet.getRange(dongDau, 1, soDong, soCot).setValues(dsDong.map((d) => d.map((v) => (laCT(v) ? "" : v))));
+  for (let j = 0; j < soCot; j++) {
+    const cot = dsDong.map((d) => d[j]);
+    if (!cot.some(laCT)) continue;
+    if (cot.every(laCT)) sheet.getRange(dongDau, j + 1, soDong, 1).setFormulas(cot.map((v) => [v]));
+    else cot.forEach((v, i) => { if (laCT(v)) sheet.getRange(dongDau + i, j + 1).setFormula(v); });
+  }
+}
+
 // Chặn chèn công thức: chữ khách nhập bắt đầu bằng = + - @ sẽ bị Sheet hiểu là công thức
 // → thêm dấu ' phía trước để Sheet giữ nguyên là chữ
 function chongCongThuc(gt) {
