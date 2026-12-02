@@ -40,9 +40,49 @@ function docDong(ten, soDong) {
   return dt;
 }
 
+/* ---------- Công thức theo ngôn ngữ của Sheet ----------
+   Code viết công thức dùng dấu "," ngăn cách (kiểu Mỹ). Sheet đặt Việt Nam / châu Âu dùng dấu ";"
+   → ghi nguyên sẽ báo "Lỗi phân tích cú pháp" (#ERROR!).
+   Cách làm: thử 1 công thức nhỏ trong sheet tạm để biết Sheet hiểu dấu nào, nhớ lại trong
+   Thuộc tính tập lệnh, rồi đổi "," → ";" (trừ dấu phẩy nằm trong "chữ") trước khi ghi. */
+const KHOA_DAU_CONG_THUC = "DAU_CONG_THUC";
+
+function dauCongThuc(kiemTraLai) {
+  const kho = PropertiesService.getScriptProperties();
+  const daNho = kho.getProperty(KHOA_DAU_CONG_THUC);
+  if (daNho && !kiemTraLai) return daNho;
+
+  const file = SpreadsheetApp.getActiveSpreadsheet();
+  const dangMo = file.getActiveSheet();
+  const tam = file.insertSheet("_thu_cong_thuc_" + Date.now());
+  let dau = ",";
+  try {
+    tam.getRange("A1").setFormula("=SUM(1,2)");
+    tam.getRange("A2").setFormula("=SUM(1;2)");
+    SpreadsheetApp.flush();
+    const [[a1], [a2]] = tam.getRange("A1:A2").getDisplayValues();
+    if (a1 !== "3" && a2 === "3") dau = ";";
+  } finally {
+    file.deleteSheet(tam);
+    if (dangMo) file.setActiveSheet(dangMo);
+  }
+  kho.setProperty(KHOA_DAU_CONG_THUC, dau);
+  return dau;
+}
+
+// Đổi công thức viết dấu "," sang dấu mà Sheet hiểu (bỏ qua phần nằm trong ngoặc kép)
+function congThuc(ct) {
+  if (typeof ct !== "string" || !ct.startsWith("=") || dauCongThuc() === ",") return ct;
+  let kq = "", trongChu = false;
+  for (const kyTu of ct) {
+    if (kyTu === '"') trongChu = !trongChu;
+    kq += !trongChu && kyTu === "," ? ";" : kyTu;
+  }
+  return kq;
+}
+
 // Ghi nhiều dòng có lẫn công thức (chuỗi bắt đầu "=") vào sheet, bắt đầu từ cột A.
-// KHÔNG ghi công thức bằng setValues: Sheet tiếng Việt dùng dấu ";" nên công thức viết dấu ","
-// sẽ báo "Lỗi phân tích cú pháp". setFormula/setFormulas luôn hiểu dấu "," dù Sheet ngôn ngữ nào.
+// Công thức ghi bằng setFormula/setFormulas, đã đổi dấu theo ngôn ngữ Sheet (xem congThuc).
 function ghiBang(sheet, dongDau, dsDong) {
   if (!dsDong.length) return;
   const laCT = (v) => typeof v === "string" && v.startsWith("=");
@@ -51,8 +91,8 @@ function ghiBang(sheet, dongDau, dsDong) {
   for (let j = 0; j < soCot; j++) {
     const cot = dsDong.map((d) => d[j]);
     if (!cot.some(laCT)) continue;
-    if (cot.every(laCT)) sheet.getRange(dongDau, j + 1, soDong, 1).setFormulas(cot.map((v) => [v]));
-    else cot.forEach((v, i) => { if (laCT(v)) sheet.getRange(dongDau + i, j + 1).setFormula(v); });
+    if (cot.every(laCT)) sheet.getRange(dongDau, j + 1, soDong, 1).setFormulas(cot.map((v) => [congThuc(v)]));
+    else cot.forEach((v, i) => { if (laCT(v)) sheet.getRange(dongDau + i, j + 1).setFormula(congThuc(v)); });
   }
 }
 

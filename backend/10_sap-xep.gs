@@ -33,6 +33,7 @@ const MAU = { tieuDe: "#fbeee6", nhapTay: "#fff3c4", tuTinh: "#e8eaed", tong: "#
 function suaVaSapXep() {
   if (!hoiChu("Sửa lỗi công thức và sắp xếp lại các bảng? (Số bạn đã nhập được giữ nguyên)")) return;
   boSungCotThieu();
+  dauCongThuc(true); // kiểm tra lại Sheet dùng dấu "," hay ";" trong công thức
   const soDong = sapXepGiaVon();
   const soNam = taoLaiBaoCao();
   dinhDangTatCa();

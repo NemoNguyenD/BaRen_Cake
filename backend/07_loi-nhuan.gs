@@ -49,8 +49,8 @@ function khoiTaoLoiNhuan() {
   // Nguyen lieu: giá 1 đơn vị dùng = giá mua / quy đổi (công thức mảng ở dòng 2, áp dụng cả cột)
   const nl = laySheet(NL);
   const [gM, qD] = [cotChu(NL, "giaMua"), cotChu(NL, "quyDoi")];
-  nl.getRange(`${cotChu(NL, "giaDonVi")}2`).setFormula(
-    `=ARRAYFORMULA(IF(${gM}2:${gM}="","",IFERROR(${gM}2:${gM}/${qD}2:${qD},"")))`);
+  nl.getRange(`${cotChu(NL, "giaDonVi")}2`).setFormula(congThuc(
+    `=ARRAYFORMULA(IF(${gM}2:${gM}="","",IFERROR(${gM}2:${gM}/${qD}2:${qD},"")))`));
   nl.getRange(`${cotChu(NL, "giaDonVi")}2:${cotChu(NL, "giaDonVi")}`).setNumberFormat("#,##0.00");
 
   // Cong thuc: tự điền đơn vị, tên nguyên liệu, thành tiền theo Mã NL
@@ -58,12 +58,12 @@ function khoiTaoLoiNhuan() {
   const ma = cotChu(CT, "maNL"), luong = cotChu(CT, "luongDung");
   const bangNL = `'${NL}'!$A:$${cotChu(NL, "ngayCapNhat")}`;
   const viTri = (truong) => COT_BANG[NL].findIndex(([t]) => t === truong) + 1;
-  ct.getRange(`${cotChu(CT, "donVi")}2`).setFormula(
-    `=ARRAYFORMULA(IF(${ma}2:${ma}="","",IFERROR(VLOOKUP(${ma}2:${ma},${bangNL},${viTri("donViDung")},FALSE),"?")))`);
-  ct.getRange(`${cotChu(CT, "thanhTien")}2`).setFormula(
-    `=ARRAYFORMULA(IF(${ma}2:${ma}="","",IFERROR(${luong}2:${luong}*VLOOKUP(${ma}2:${ma},${bangNL},${viTri("giaDonVi")},FALSE),0)))`);
-  ct.getRange(`${cotChu(CT, "tenNL")}2`).setFormula(
-    `=ARRAYFORMULA(IF(${ma}2:${ma}="","",IFERROR(VLOOKUP(${ma}2:${ma},${bangNL},${viTri("ten")},FALSE),"Chưa có mã NL này")))`);
+  ct.getRange(`${cotChu(CT, "donVi")}2`).setFormula(congThuc(
+    `=ARRAYFORMULA(IF(${ma}2:${ma}="","",IFERROR(VLOOKUP(${ma}2:${ma},${bangNL},${viTri("donViDung")},FALSE),"?")))`));
+  ct.getRange(`${cotChu(CT, "thanhTien")}2`).setFormula(congThuc(
+    `=ARRAYFORMULA(IF(${ma}2:${ma}="","",IFERROR(${luong}2:${luong}*VLOOKUP(${ma}2:${ma},${bangNL},${viTri("giaDonVi")},FALSE),0)))`));
+  ct.getRange(`${cotChu(CT, "tenNL")}2`).setFormula(congThuc(
+    `=ARRAYFORMULA(IF(${ma}2:${ma}="","",IFERROR(VLOOKUP(${ma}2:${ma},${bangNL},${viTri("ten")},FALSE),"Chưa có mã NL này")))`));
 
   // Gia von: định dạng tiền, %, tô màu món lỗ / lãi thấp hơn mong muốn
   const gv = laySheet(SHEET.GIA_VON);
@@ -75,7 +75,7 @@ function khoiTaoLoiNhuan() {
   gv.setConditionalFormatRules([
     SpreadsheetApp.newConditionalFormatRule().whenNumberLessThan(0).setBackground("#f9d6d5")
       .setRanges([gv.getRange(`${cLai}2:${cLai}`)]).build(),
-    SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied(`=AND(${cPt}2<>"",${cPt}2<${cMm}2)`).setBackground("#fff3c4")
+    SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied(congThuc(`=AND(${cPt}2<>"",${cPt}2<${cMm}2)`)).setBackground("#fff3c4")
       .setRanges([gv.getRange(`${cPt}2:${cPt}`)]).build(),
   ]);
 
