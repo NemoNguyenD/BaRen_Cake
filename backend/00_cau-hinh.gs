@@ -46,6 +46,9 @@ const SHEET = {
   BAO_CAO: "Bao cao thang",
 };
 
+// Số cỡ tối đa cho 1 bánh / 1 phụ kiện (cột Cỡ 1..5, Giá 1..5). 1 cỡ thì chỉ điền Cỡ 1 + Giá 1.
+const SO_CO_TOI_DA = 5;
+
 // % lãi mong muốn mặc định khi thêm món mới vào sheet "Gia von" (0.5 = 50% giá bán)
 const LAI_MONG_MUON_MAC_DINH = 0.5;
 

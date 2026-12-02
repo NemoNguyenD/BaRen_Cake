@@ -97,7 +97,7 @@ function kiemTraKhach(k, caiDat) {
   return "";
 }
 
-// gioHang: [{ loai: "banh", id, viTriCo, soLuong } | { loai: "kem", id, soLuong }]
+// gioHang: [{ loai: "banh", id, viTriCo, soLuong } | { loai: "kem", id, viTriCo (bỏ trống = 0), soLuong }]
 function tinhGioHang(gioHang, menu) {
   if (!Array.isArray(gioHang) || gioHang.length === 0) return { loi: "Giỏ hàng đang trống." };
   if (gioHang.length > 30) return { loi: "Giỏ hàng quá nhiều món." };
@@ -117,9 +117,10 @@ function tinhGioHang(gioHang, menu) {
       dong.push(`${banh.ten} (${co.ten}) x${soLuong}`);
     } else if (mon.loai === "kem") {
       const kem = menu.banKem.find((k) => k.id === mon.id);
-      if (!kem) return { loi: "Có món bán kèm không còn bán." };
-      tienKem += kem.gia * soLuong;
-      dong.push(`${kem.ten} x${soLuong}`);
+      const co = kem && kem.kichCo[Number(mon.viTriCo) || 0];
+      if (!co) return { loi: "Có phụ kiện không còn bán hoặc đã đổi cỡ/giá." };
+      tienKem += co.gia * soLuong;
+      dong.push(`${kem.ten}${co.ten ? ` (${co.ten})` : ""} x${soLuong}`);
     } else {
       return { loi: "Món hàng không hợp lệ." };
     }

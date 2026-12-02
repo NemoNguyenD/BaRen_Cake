@@ -24,15 +24,34 @@ function layMenu() {
       .map(chuyenDongBanh),
     banKem: docBang(SHEET.BAN_KEM)
       .filter((d) => d.id && laCo(d.hien))
-      .map((d) => ({ id: d.id, ten: d.ten, gia: Number(d.gia) || 0, moTa: d.moTa, bieuTuong: d.bieuTuong, anh: d.anh })),
+      .map(chuyenDongBanKem)
+      .filter((k) => k.kichCo.length > 0),
   };
   cache.put(KHOA_CACHE_MENU, JSON.stringify(menu), 300);
   return menu;
 }
 
-// 1 dòng sheet "Banh" → 1 bánh. Thành phần cách nhau bởi dấu ;  Cỡ/giá ở các cột Cỡ 1..3, Giá 1..3
+// Danh sách số thứ tự cỡ: [1, 2, ..., SO_CO_TOI_DA]
+function dsSoCo() {
+  return Array.from({ length: SO_CO_TOI_DA }, (_, i) => i + 1);
+}
+
+// 1 dòng sheet "Ban kem" → 1 phụ kiện. Cỡ 1 lấy giá ở cột "Giá"; Cỡ 2..5 ở cột Cỡ i / Giá i.
+// Điền cỡ liền nhau (Cỡ 2 rồi mới Cỡ 3...), không bỏ trống ở giữa – giống sheet Banh.
+function chuyenDongBanKem(d) {
+  const kichCo = dsSoCo()
+    .map((i) => ({ ten: String(d["co" + i] || "").trim(), gia: Number(i === 1 ? d.gia : d["gia" + i]) || 0 }))
+    .filter((c, i) => c.gia > 0 && (i === 0 || c.ten));
+  return {
+    id: d.id, ten: d.ten, gia: kichCo.length ? kichCo[0].gia : 0,
+    moTa: d.moTa, bieuTuong: d.bieuTuong, anh: d.anh, kichCo,
+  };
+}
+
+// 1 dòng sheet "Banh" → 1 bánh. Thành phần cách nhau bởi dấu ;  Cỡ/giá ở các cột Cỡ 1..5, Giá 1..5
+// (chỉ 1 cỡ thì điền Cỡ 1 + Giá 1, các cột khác để trống)
 function chuyenDongBanh(d) {
-  const kichCo = [1, 2, 3]
+  const kichCo = dsSoCo()
     .map((i) => ({ ten: d["co" + i], gia: Number(d["gia" + i]) || 0 }))
     .filter((c) => c.ten && c.gia > 0);
   return {

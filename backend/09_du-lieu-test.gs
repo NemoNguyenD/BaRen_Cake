@@ -12,6 +12,7 @@ const TIEN_TO_TEST = "test-";
 
 function napDataTest() {
   if (!hoiChu("Thêm 20 bánh + 8 phụ kiện mẫu (mã test-...)? Nên chạy trên Sheet TEST.")) return;
+  boSungCotThieu(); // sheet cũ chưa có cột Cỡ 4, Cỡ 5... thì thêm vào
   const loai = laySheet(SHEET.LOAI_BANH);
   const banh = laySheet(SHEET.BANH);
   const kem = laySheet(SHEET.BAN_KEM);
@@ -30,9 +31,18 @@ function napDataTest() {
   const banhDaCo = new Set(docBang(SHEET.BANH).map((b) => b.id));
   const kemDaCo = new Set(docBang(SHEET.BAN_KEM).map((k) => k.id));
 
-  // id, tên, loại, mô tả, ý nghĩa, thành phần, cỡ1, giá1, cỡ2, giá2, cỡ3, giá3, ảnh, biểu tượng, nhãn, đang bán
-  const B = (id, ten, loai, moTa, yNghia, tp, co1, g1, co2, g2, bt, nhan) =>
-    [TIEN_TO_TEST + id, ten, loai, moTa, yNghia, tp, co1, g1, co2 || "", g2 || "", "", "", "", bt, nhan || "", "Có"];
+  // Thêm cỡ cho vài bánh để thử nhiều cỡ: [tên cỡ, giá] nối sau Cỡ 1, Cỡ 2
+  const THEM_CO = {
+    "kem-xoai": [["24 cm (12–15 người)", 650000], ["28 cm (18–20 người)", 850000]],                       // 4 cỡ
+    "kem-tiramisu": [["24 cm", 720000], ["28 cm", 920000], ["2 tầng 16+24 cm", 1500000]],                  // 5 cỡ
+    "bong-lan-trung-muoi": [["Hộp 12 miếng", 330000], ["Hộp 16 miếng", 430000], ["Hộp 20 miếng", 520000]], // 5 cỡ
+  };
+  // Cột sheet Banh: id, tên, loại, mô tả, ý nghĩa, thành phần, cỡ1, giá1, cỡ2, giá2, cỡ3, giá3, ảnh, biểu tượng, nhãn, hiện, cỡ4, giá4, cỡ5, giá5
+  const B = (id, ten, loai, moTa, yNghia, tp, co1, g1, co2, g2, bt, nhan) => {
+    const ds = [[co1, g1], co2 ? [co2, g2] : null, ...(THEM_CO[id] || [])].filter(Boolean);
+    const co = (i) => ds[i] || ["", ""];
+    return [TIEN_TO_TEST + id, ten, loai, moTa, yNghia, tp, ...co(0), ...co(1), ...co(2), "", bt, nhan || "", "Có", ...co(3), ...co(4)];
+  };
   const dsBanh = [
     B("kem-xoai", "Bánh kem Xoài cát", "banh-kem", "Cốt vani, kem tươi, xoài cát Hòa Lộc chín thơm.", "Vị ngọt nhiệt đới – chúc một năm rực rỡ, may mắn.", "Bột mì; Trứng; Kem tươi; Xoài cát; Đường", "16 cm", 360000, "20 cm", 490000, "🥭", "Mới"),
     B("kem-tiramisu", "Bánh kem Tiramisu", "banh-kem", "Cốt cà phê, kem mascarpone, phủ cacao.", "Tiramisu nghĩa là “nâng tôi lên” – lời động viên cho người thân.", "Mascarpone; Cà phê; Bánh ladyfinger; Cacao; Trứng", "16 cm", 390000, "20 cm", 540000, "☕", "Bán chạy"),
@@ -57,15 +67,22 @@ function napDataTest() {
   ].filter((d) => !banhDaCo.has(d[0]));
   dsBanh.forEach((d) => banh.appendRow(d));
 
-  // id, tên, giá, mô tả, biểu tượng, ảnh, đang bán
-  const K = (id, ten, gia, moTa, bt) => [TIEN_TO_TEST + id, ten, gia, moTa, bt, "", "Có"];
+  // Cột sheet Ban kem: id, tên, giá (= giá cỡ 1), mô tả, biểu tượng, ảnh, hiện, tên cỡ 1, cỡ2, giá2 ... cỡ5, giá5
+  // coKhac: [tên cỡ 1, [tên cỡ 2, giá 2], ...]  – bỏ trống nếu chỉ 1 loại
+  const K = (id, ten, gia, moTa, bt, coKhac = []) => {
+    const [ten1 = "", ...ds] = coKhac;
+    const co = (i) => ds[i] || ["", ""];
+    return [TIEN_TO_TEST + id, ten, gia, moTa, bt, "", "Có", ten1, ...co(0), ...co(1), ...co(2), ...co(3)];
+  };
   const dsKem = [
     K("hoa-huong-duong", "Bó hướng dương (3 bông)", 180000, "Hướng dương tươi, gói giấy kraft", "🌻"),
-    K("hoa-tulip", "Bó tulip mini", 250000, "Tulip nhập, màu theo mùa", "🌷"),
-    K("bong-bay", "Bộ bóng bay sinh nhật", 80000, "10 bóng + dây chữ Happy Birthday", "🎈"),
+    K("hoa-tulip", "Bó tulip", 250000, "Tulip nhập, màu theo mùa", "🌷",
+      ["5 bông", ["10 bông", 450000], ["15 bông", 650000], ["20 bông", 850000], ["30 bông", 1200000]]), // 5 cỡ
+    K("bong-bay", "Bộ bóng bay sinh nhật", 80000, "Bóng + dây chữ Happy Birthday", "🎈",
+      ["10 bóng", ["20 bóng", 140000], ["30 bóng + cổng chữ", 250000], ["50 bóng + cổng chữ", 380000]]), // 4 cỡ
     K("mu-sinh-nhat", "Mũ sinh nhật (5 cái)", 30000, "Mũ giấy nhiều màu", "🥳"),
     K("nen-phao-hoa", "Nến pháo hoa", 25000, "Nến que lấp lánh, an toàn", "🎇"),
-    K("gau-bong", "Gấu bông nhỏ", 120000, "Gấu 20 cm, kèm nơ", "🧸"),
+    K("gau-bong", "Gấu bông", 120000, "Gấu kèm nơ", "🧸", ["20 cm", ["35 cm", 220000]]), // 2 cỡ
     K("hop-socola", "Hộp socola 9 viên", 150000, "Socola nhân hạt", "🍬"),
     K("dao-dia", "Bộ dao dĩa giấy", 15000, "10 dĩa + 10 nĩa + 1 dao", "🍴"),
   ].filter((d) => !kemDaCo.has(d[0]));

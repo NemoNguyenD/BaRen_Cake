@@ -36,6 +36,11 @@ function caCot(tenSheet, truong) {
   return `'${tenSheet}'!$${c}:$${c}`;
 }
 
+// Các cột co1..co5 (hoặc gia1..gia5) nối bằng dấu phẩy, dùng trong CHOOSE
+function cacCot(tenSheet, tienTo, tu = 1) {
+  return dsSoCo().filter((i) => i >= tu).map((i) => caCot(tenSheet, tienTo + i)).join(",");
+}
+
 /* ---------- Khởi tạo công thức, định dạng (gọi từ khoiTao hoặc menu 💰) ---------- */
 
 function khoiTaoLoiNhuan() {
@@ -130,12 +135,16 @@ function dongBoGiaVon() {
   const daCo = new Set(docBang(GV).map((d) => `${d.ma}|${d.soCo}`));
   const canThem = [];
   docBang(SHEET.BANH).filter((b) => b.id).forEach((b) => {
-    [1, 2, 3].forEach((i) => {
+    dsSoCo().forEach((i) => {
       if (b["co" + i] && !daCo.has(`${b.id}|${i}`)) canThem.push({ ma: b.id, loai: "Bánh", soCo: i });
     });
   });
+  // Phụ kiện: cỡ 1 dùng số cỡ 0 (giữ như bản cũ), cỡ 2..5 dùng số cỡ 2..5
   docBang(SHEET.BAN_KEM).filter((k) => k.id).forEach((k) => {
     if (!daCo.has(`${k.id}|0`)) canThem.push({ ma: k.id, loai: "Bán kèm", soCo: 0 });
+    dsSoCo().slice(1).forEach((i) => {
+      if (k["co" + i] && !daCo.has(`${k.id}|${i}`)) canThem.push({ ma: k.id, loai: "Bán kèm", soCo: i });
+    });
   });
   if (canThem.length === 0) return;
 
@@ -156,11 +165,11 @@ function dongGiaVon(mon, r) {
     loai: mon.loai,
     soCo: mon.soCo,
     tenCo: laBanh
-      ? `=IFERROR(INDEX(CHOOSE($D${r},${caCot(B, "co1")},${caCot(B, "co2")},${caCot(B, "co3")}),${tim}),"")`
-      : "—",
+      ? `=IFERROR(INDEX(CHOOSE($D${r},${cacCot(B, "co")}),${tim}),"")`
+      : `=IFERROR(INDEX(CHOOSE(MAX(1,$D${r}),${cacCot(K, "co")}),${tim}),"")`,
     giaBan: laBanh
-      ? `=IFERROR(INDEX(CHOOSE($D${r},${caCot(B, "gia1")},${caCot(B, "gia2")},${caCot(B, "gia3")}),${tim}),"")`
-      : `=IFERROR(INDEX(${caCot(K, "gia")},${tim}),"")`,
+      ? `=IFERROR(INDEX(CHOOSE($D${r},${cacCot(B, "gia")}),${tim}),"")`
+      : `=IFERROR(INDEX(CHOOSE(MAX(1,$D${r}),${caCot(K, "gia")},${cacCot(K, "gia", 2)}),${tim}),"")`,
     nlCongThuc: `=SUMIFS(${caCot(SHEET.CONG_THUC, "thanhTien")},${caCot(SHEET.CONG_THUC, "maBanh")},$A${r},${caCot(SHEET.CONG_THUC, "soCo")},$D${r})`,
     nlNhapTay: "",
     baoBi: "",
@@ -187,7 +196,8 @@ function tinhGiaVonDon(gioHang, menu) {
     let giaVon = 0;
     const thieu = [];
     gioHang.forEach((mon) => {
-      const khoa = mon.loai === "banh" ? `${mon.id}|${Number(mon.viTriCo) + 1}` : `${mon.id}|0`;
+      const viTri = Number(mon.viTriCo) || 0;
+      const khoa = mon.loai === "banh" ? `${mon.id}|${viTri + 1}` : `${mon.id}|${viTri === 0 ? 0 : viTri + 1}`;
       const von = bang[khoa] || 0;
       if (!von) {
         const ten = mon.loai === "banh"

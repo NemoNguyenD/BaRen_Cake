@@ -306,14 +306,7 @@ function moChiTiet(id) {
         <h4>Thành phần</h4>
         <ul class="thanh-phan">${banh.thanhPhan.map((tp) => `<li>${anToan(tp)}</li>`).join("")}</ul>
 
-        <h4>Chọn cỡ</h4>
-        <div class="chon-co">
-          ${banh.kichCo.map((co, i) => `
-            <label class="chon-co__muc">
-              <input type="radio" name="kichCo" value="${i}" ${i === 0 ? "checked" : ""}>
-              <span>${anToan(co.ten)}<b>${dinhDangTien(co.gia)}</b></span>
-            </label>`).join("")}
-        </div>
+        <h4>Chọn cỡ</h4>${htmlChonCo(banh.kichCo, "kichCo")}
 
         <div class="them-gio">
           <div class="so-luong">
@@ -346,6 +339,23 @@ function moChiTiet(id) {
 
 /* ---------- 5. HÀNG BÁN KÈM ---------- */
 
+// Các cỡ/loại của 1 phụ kiện. Phụ kiện chỉ có 1 giá (dữ liệu cũ) → 1 cỡ không tên.
+function coCuaKem(mon) {
+  return mon.kichCo && mon.kichCo.length ? mon.kichCo : [{ ten: "", gia: mon.gia }];
+}
+
+// Ô chọn cỡ dùng chung cho bánh và phụ kiện (ten = tên nhóm radio)
+function htmlChonCo(dsCo, ten) {
+  return `
+        <div class="chon-co">
+          ${dsCo.map((co, i) => `
+            <label class="chon-co__muc">
+              <input type="radio" name="${ten}" value="${i}" ${i === 0 ? "checked" : ""}>
+              <span>${anToan(co.ten || "Tiêu chuẩn")}<b>${dinhDangTien(co.gia)}</b></span>
+            </label>`).join("")}
+        </div>`;
+}
+
 function veHangBanKem() {
   $("luoiBanKem").innerHTML = HANG_BAN_KEM
     .slice(0, soHienKem)
@@ -357,8 +367,10 @@ function veHangBanKem() {
           <h3>${anToan(mon.ten)}</h3>
           <p>${anToan(mon.moTa)}</p>
           <div class="the__chan">
-            <span class="gia">${dinhDangTien(mon.gia)}</span>
-            <button class="nut nut--nho" data-them-kem="${anToan(mon.id)}">+ Thêm</button>
+            <span class="gia">${coCuaKem(mon).length > 1 ? "Từ " : ""}${dinhDangTien(Math.min(...coCuaKem(mon).map((c) => c.gia)))}</span>
+            ${coCuaKem(mon).length > 1
+              ? `<button class="nut nut--nho" data-chon-co-kem="${anToan(mon.id)}">Chọn cỡ</button>`
+              : `<button class="nut nut--nho" data-them-kem="${anToan(mon.id)}">+ Thêm</button>`}
           </div>
         </div>
       </article>`)
@@ -367,10 +379,18 @@ function veHangBanKem() {
   veNutXemThem("kem", HANG_BAN_KEM.length, soHienKem);
 }
 
-function themHangBanKem(id, soLuong = 1) {
+// Chữ "chi tiết" của phụ kiện trong giỏ: "Phụ kiện" hoặc "Phụ kiện · 10 bông"
+function chiTietKem(co) {
+  return co.ten ? `Phụ kiện · ${co.ten}` : "Phụ kiện";
+}
+
+function themHangBanKem(id, soLuong = 1, viTri = 0) {
   const mon = HANG_BAN_KEM.find((m) => m.id === id);
-  if (!mon) return;
-  themVaoGio({ ma: "kem|" + mon.id, loaiMon: "kem", id: mon.id, ten: mon.ten, chiTiet: "Phụ kiện", gia: mon.gia }, soLuong);
+  const co = mon && coCuaKem(mon)[viTri];
+  if (!co) return;
+  // Cỡ 1 giữ mã cũ "kem|id" để giỏ đã lưu trước đây vẫn khớp
+  const ma = "kem|" + mon.id + (viTri ? "|" + viTri : "");
+  themVaoGio({ ma, loaiMon: "kem", id: mon.id, viTriCo: viTri, ten: mon.ten, chiTiet: chiTietKem(co), gia: co.gia }, soLuong);
   if (!coBanhTrongGio()) thongBao(`Đã thêm “${mon.ten}” – nhớ chọn thêm 1 chiếc bánh nhé 🎂`);
 }
 
@@ -385,7 +405,9 @@ function moChiTietKem(id) {
         <p class="chi-tiet__loai">🌸 Phụ kiện</p>
         <h2>${anToan(mon.ten)}</h2>
         <p>${anToan(mon.moTa || "")}</p>
-        <p class="gia chi-tiet__gia">${dinhDangTien(mon.gia)}</p>
+        ${coCuaKem(mon).length > 1
+          ? `<h4>Chọn cỡ</h4>${htmlChonCo(coCuaKem(mon), "coKem")}`
+          : `<p class="gia chi-tiet__gia">${dinhDangTien(coCuaKem(mon)[0].gia)}</p>`}
         <p class="nhac-hoa-qua">Phụ kiện không tính vào tiền cọc. Đặt kèm thì nhắn Zalo để ${anToan(TEN_GOI)} kiểm tra còn hàng nhé!</p>
         <div class="them-gio">
           <div class="so-luong">
@@ -405,7 +427,8 @@ function moChiTietKem(id) {
     })
   );
   $("nutThemGio").addEventListener("click", () => {
-    themHangBanKem(mon.id, soLuong);
+    const chon = document.querySelector('input[name="coKem"]:checked');
+    themHangBanKem(mon.id, soLuong, chon ? Number(chon.value) : 0);
     $("hopChiTiet").close();
   });
   ganBoAnh(mon);
@@ -449,8 +472,9 @@ function dongBoGioVoiMenu() {
       [ten, chiTiet, gia] = [banh.ten, co.ten, co.gia];
     } else {
       const kem = HANG_BAN_KEM.find((k) => k.id === m.id);
-      if (!kem) { coThayDoi = true; return false; }
-      [ten, chiTiet, gia] = [kem.ten, "Phụ kiện", kem.gia];
+      const co = kem && coCuaKem(kem)[m.viTriCo || 0];
+      if (!co) { coThayDoi = true; return false; } // phụ kiện/cỡ không còn bán → bỏ khỏi giỏ
+      [ten, chiTiet, gia] = [kem.ten, chiTietKem(co), co.gia];
     }
     if (m.ten !== ten || m.chiTiet !== chiTiet || m.gia !== gia) {
       Object.assign(m, { ten, chiTiet, gia });

@@ -39,6 +39,8 @@ const DANH_SACH_BANH = [
     kichCo: [
       { ten: "16 cm (4–6 người)", gia: 350000 },
       { ten: "20 cm (8–10 người)", gia: 480000 },
+      { ten: "24 cm (12–15 người)", gia: 650000 },
+      { ten: "28 cm (18–20 người)", gia: 850000 },
     ],
     anh: ["anh/kem-dau-tay-1.jpg", "anh/kem-dau-tay-2.jpg"],   // ảnh mẫu để thử – thay bằng ảnh thật
     bieuTuong: "🍓",
@@ -167,7 +169,9 @@ const DANH_SACH_BANH = [
 ];
 
 /* Hàng bán kèm (phụ kiện): hoa, hộp quà, nến, thiệp...
-   Mỗi món chỉ có 1 giá (gia).
+   1 loại: chỉ cần gia.
+   Nhiều cỡ/loại (tối đa 5): thêm kichCo: [{ ten: "5 bông", gia: 350000 }, { ten: "10 bông", gia: 650000 }]
+   (khi có kichCo thì gia = giá cỡ đầu tiên)
    anh: 1 ảnh "anh/bo-hoa.jpg" hoặc nhiều ảnh ["anh/bo-hoa-1.jpg", "anh/bo-hoa-2.jpg"]
    (dùng Google Sheet: cột Ảnh của sheet Ban kem, nhiều ảnh cách nhau dấu ;) */
 const HANG_BAN_KEM = [
@@ -176,7 +180,8 @@ const HANG_BAN_KEM = [
   { id: "bo-hong-do-10",   ten: "Bó hồng đỏ 10 bông",         gia: 280000, moTa: "Hồng đỏ Đà Lạt, kèm thiệp nhỏ",           bieuTuong: "🌹", anh: "" },
   { id: "bo-baby-trang",   ten: "Bó hoa baby trắng",          gia: 180000, moTa: "Baby trắng nhẹ nhàng, gói giấy kraft",    bieuTuong: "🤍", anh: "" },
   { id: "bo-huong-duong",  ten: "Bó hướng dương 3 bông",      gia: 200000, moTa: "Rực rỡ, hợp mừng tốt nghiệp, khai trương", bieuTuong: "🌻", anh: "" },
-  { id: "bo-tulip",        ten: "Bó tulip 5 bông",            gia: 350000, moTa: "Tulip nhập, màu theo mùa",                bieuTuong: "🌷", anh: "" },
+  { id: "bo-tulip",        ten: "Bó tulip",                   gia: 350000, moTa: "Tulip nhập, màu theo mùa",                bieuTuong: "🌷", anh: "",
+    kichCo: [{ ten: "5 bông", gia: 350000 }, { ten: "10 bông", gia: 650000 }, { ten: "20 bông", gia: 1200000 }] },
   { id: "gio-cam-tu-cau",  ten: "Giỏ hoa cẩm tú cầu",         gia: 320000, moTa: "Giỏ mây nhỏ, cẩm tú cầu xanh hoặc hồng",  bieuTuong: "💠", anh: "" },
   { id: "bo-cuc-hoa-mi",   ten: "Bó cúc họa mi",              gia: 160000, moTa: "Theo mùa (tháng 11–12)",                  bieuTuong: "🌼", anh: "" },
   { id: "hop-hoa-sap",     ten: "Hộp hoa sáp thơm",           gia: 220000, moTa: "Giữ được lâu, kèm thiệp nhỏ",             bieuTuong: "💐", anh: "" },

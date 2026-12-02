@@ -15,10 +15,16 @@ const COT_BANG = {
     ["thanhPhan", "Thành phần (cách nhau dấu ;)"],
     ["co1", "Cỡ 1"], ["gia1", "Giá 1"], ["co2", "Cỡ 2"], ["gia2", "Giá 2"], ["co3", "Cỡ 3"], ["gia3", "Giá 3"],
     ["anh", "Ảnh (nhiều ảnh cách nhau dấu ;)"], ["bieuTuong", "Biểu tượng"], ["nhan", "Nhãn"], ["hien", "Hiện trên web"],
+    // Cột thêm sau (nằm cuối để không xô lệch dữ liệu cũ)
+    ["co4", "Cỡ 4"], ["gia4", "Giá 4"], ["co5", "Cỡ 5"], ["gia5", "Giá 5"],
   ],
   [SHEET.BAN_KEM]: [
     ["id", "Mã"], ["ten", "Tên"], ["gia", "Giá"], ["moTa", "Mô tả"], ["bieuTuong", "Biểu tượng"],
     ["anh", "Ảnh (đường dẫn)"], ["hien", "Hiện trên web"],
+    // Nhiều cỡ/loại (cột thêm sau, nằm cuối). Cột "Giá" ở trên = giá của Cỡ 1.
+    // Chỉ 1 loại: để trống các cột này, chỉ cần cột "Giá".
+    ["co1", "Cỡ 1 (tên, giá ở cột Giá)"], ["co2", "Cỡ 2"], ["gia2", "Giá 2"], ["co3", "Cỡ 3"], ["gia3", "Giá 3"],
+    ["co4", "Cỡ 4"], ["gia4", "Giá 4"], ["co5", "Cỡ 5"], ["gia5", "Giá 5"],
   ],
   [SHEET.DON_HANG]: COT_DON_HANG,
   // Lợi nhuận (xem 07_loi-nhuan.gs)
@@ -62,6 +68,24 @@ function onOpen() {
     .addSeparator()
     .addItem("Làm mới menu trên web ngay", "lamMoiMenu")
     .addToUi();
+  try { boSungCotThieu(); } catch (e) { console.error("Bổ sung cột lỗi", e); }
+}
+
+// Sheet tạo từ bản cũ thiếu cột mới (vd Cỡ 4, Giá 4...) → thêm tiêu đề vào CUỐI, không đụng dữ liệu cũ.
+// Chỉ thêm khi các cột cũ đúng thứ tự (để công thức sheet Gia von không bị lệch).
+function boSungCotThieu() {
+  const file = SpreadsheetApp.getActiveSpreadsheet();
+  [SHEET.BANH, SHEET.BAN_KEM].forEach((ten) => {
+    const sheet = file.getSheetByName(ten);
+    if (!sheet || sheet.getLastColumn() === 0) return;
+    const coSan = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map((x) => String(x).trim());
+    const chuan = COT_BANG[ten].map(([, td]) => td);
+    const viTriDau = coSan.length;
+    if (viTriDau >= chuan.length) return;
+    if (!chuan.slice(0, viTriDau).every((td, i) => td === coSan[i])) return; // chủ tiệm đã đổi cột → không tự sửa
+    const them = chuan.slice(viTriDau);
+    sheet.getRange(1, viTriDau + 1, 1, them.length).setValues([them]).setFontWeight("bold").setBackground("#fbeee6");
+  });
 }
 
 // Sửa sheet menu → xóa bộ nhớ tạm để web thấy ngay.
@@ -87,6 +111,7 @@ function onEdit(e) {
 
 function khoiTao() {
   const file = SpreadsheetApp.getActiveSpreadsheet();
+  boSungCotThieu();
   Object.keys(COT_BANG).forEach((ten) => {
     const sheet = file.getSheetByName(ten) || file.insertSheet(ten);
     if (sheet.getLastRow() === 0) {
