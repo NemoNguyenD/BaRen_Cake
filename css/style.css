@@ -185,7 +185,8 @@ a { color: inherit; }
 /* Chi tiết bánh */
 .chi-tiet { display: grid; gap: 20px; }
 .chi-tiet__anh { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--bo-goc); }
-.chi-tiet__anh.anh-tam { font-size: 96px; }
+.chi-tiet > * { min-width: 0; }   /* ô ảnh không được tự phình to đẩy tràn hộp */
+.chi-tiet__anh.anh-tam { font-size: 96px; height: auto; min-height: 0; overflow: hidden; }
 .chi-tiet__loai { color: var(--mau-chinh); font-weight: 600; font-size: 14px; margin: 0; }
 .chi-tiet h4 { margin: 16px 0 6px; font-size: 15px; }
 .y-nghia { font-style: italic; background: var(--mau-nen-2); padding: 10px 14px; border-radius: 10px; margin: 0; }
@@ -268,7 +269,7 @@ a { color: inherit; }
   .buoc { grid-template-columns: repeat(3, 1fr); }
   .chan-trang__trong { grid-template-columns: 1fr auto; align-items: center; }
   .hop { padding: 32px; }
-  .chi-tiet { grid-template-columns: 1fr 1.1fr; }
+  .chi-tiet { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: start; }
 }
 
 /* Tra cứu đơn */
