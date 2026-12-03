@@ -94,6 +94,9 @@ function docCaiDat() {
     phiGiaoHang: Number(gt.phiGiaoHang) || 0,
     nhanDon: laCo(gt.nhanDon),
     thongBao: String(gt.thongBao || ""),
+    khauHieu: khauHieuHienTai(gt),            // "" = web dùng câu trong cau-hinh.js (xem 14_khau-hieu.gs)
+    khauHieuTuDong: tuDongDoiCauChao(gt),
+    khauHieuGoc: String(gt.khauHieu || ""),
   };
 }
 

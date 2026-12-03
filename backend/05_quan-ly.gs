@@ -143,6 +143,8 @@ function khoiTao() {
       ["phiGiaoHang", 0, "Phí giao (đồng). 0 = báo phí khi gọi xác nhận"],
       ["nhanDon", "Có", "Có / Không – tạm ngưng nhận đơn online"],
       ["thongBao", "", "Câu thông báo khi tạm ngưng (vd: Tiệm nghỉ Tết đến 10/2)"],
+      ["khauHieu", "", "Câu chào đầu web. Để trống = dùng câu trong cau-hinh.js"],
+      ["khauHieuTuDong", "Có", "Có / Không – tự đổi câu chào theo ngày lễ (Noel, Tết, 8/3…)"],
     ].forEach((dong) => caiDat.appendRow(dong));
   }
 

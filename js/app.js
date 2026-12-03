@@ -170,6 +170,8 @@ function thongBao(noiDung) {
 
 /* ---------- 2. ĐIỀN THÔNG TIN TIỆM ---------- */
 
+const KHAU_HIEU_GOC = CAU_HINH.khauHieu; // câu chào trong cau-hinh.js – dùng khi Sheet để trống
+
 function dienThongTinTiem() {
   document.title = (LA_BAN_TEST ? "[TEST] " : "") + CAU_HINH.tenTiem;
   document.querySelectorAll("[data-ten-tiem]").forEach((el) => (el.textContent = CAU_HINH.tenTiem));
@@ -1137,6 +1139,9 @@ function apDungMenuBackend(kq) {
   CAU_HINH.phiGiaoHang = kq.caiDat.phiGiaoHang;
   trangThaiTiem.ngungNhanDon = !kq.caiDat.nhanDon;
   trangThaiTiem.thongBao = kq.caiDat.thongBao;
+  // Câu chào đầu web: đổi qua Telegram / theo ngày lễ (backend 14_khau-hieu.gs). Trống = câu trong cau-hinh.js
+  CAU_HINH.khauHieu = kq.caiDat.khauHieu || KHAU_HIEU_GOC;
+  if ($("khauHieu")) $("khauHieu").textContent = CAU_HINH.khauHieu;
 }
 
 function ganSuKien() {

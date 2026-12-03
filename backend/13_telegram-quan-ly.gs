@@ -5,7 +5,7 @@
      🧾 Đơn hàng            – đơn hôm nay / ngày mai / chưa cọc / tìm theo mã hoặc SĐT; tin đơn mới + nhắc cọc vào đây
      🎂 Menu bánh & phụ kiện – xem, ẩn/hiện, sửa giá, sửa mô tả/nhãn, thêm cỡ, thêm bánh / phụ kiện mới
      📊 Báo cáo & chi phí    – lãi lỗ tháng này / trước, ghi chi phí, giá nguyên liệu, lãi từng món
-     ⚙️ Cài đặt tiệm        – % cọc, số ngày đặt trước, phí giao, tạm ngưng / mở nhận đơn, câu thông báo, /tudong
+     ⚙️ Cài đặt tiệm        – % cọc, số ngày đặt trước, phí giao, tạm ngưng / mở nhận đơn, câu thông báo, câu chào đầu web, /tudong
 
    Lệnh:
      /menu              – hiện menu của vùng (gõ trong chủ đề) hoặc menu tổng
@@ -117,10 +117,12 @@ function manHinhVung(vung) {
         `💳 Cọc: <b>${cd.phanTramCoc}%</b> tiền bánh\n📅 Đặt trước ít nhất: <b>${cd.soNgayDatTruoc} ngày</b>\n` +
         `🚚 Phí giao: <b>${cd.phiGiaoHang ? tienVN(cd.phiGiaoHang) : "báo khi gọi"}</b>\n` +
         `🛎 Nhận đơn online: <b>${cd.nhanDon ? "🟢 ĐANG NHẬN" : "⏸ TẠM NGƯNG"}</b>` +
-        (cd.thongBao ? `\n📝 Thông báo: ${h(cd.thongBao)}` : ""),
+        (cd.thongBao ? `\n📝 Thông báo: ${h(cd.thongBao)}` : "") +
+        `\n✨ Câu chào web: ${cd.khauHieu ? h(cd.khauHieu) : "<i>(câu mặc định của web)</i>"}`,
       phim: [[nutM("💳 % cọc", "ci", "phanTramCoc"), nutM("📅 Số ngày đặt trước", "ci", "soNgayDatTruoc")],
         [nutM("🚚 Phí giao", "ci", "phiGiaoHang"), nutM("📝 Câu thông báo", "ci", "thongBao")],
         [nutM(cd.nhanDon ? "⏸ Tạm ngưng nhận đơn" : "▶️ Mở lại nhận đơn", "ct")],
+        [nutM("✨ Câu chào đầu web", "cc")],
         [nutM("🤖 Nhắc cọc & tự hủy", "td")], [nutNha()]],
     };
   }
@@ -304,6 +306,27 @@ function xuLyMenuBam(cq, phan) {
     return traLoi(dangNhan ? "Đã tạm ngưng nhận đơn" : "Đã mở lại nhận đơn");
   }
   if (viec === "td") { guiVao(chatId, thread, noiDungTuDong(), banPhimTuDong().inline_keyboard); return traLoi(); }
+  // ----- Câu chào đầu web (14_khau-hieu.gs) -----
+  if (viec === "cc") { const m = manHinhKhauHieu(); suaTin(cq, m.chu, m.phim); return traLoi(); }
+  if (viec === "ccm") {
+    const mau = CAU_CHAO_MAU[Number(a)];
+    if (!mau) return traLoi("Không tìm thấy câu mẫu");
+    ghiCaiDat("khauHieu", mau.cau); xoaCacheMenu();
+    const m = manHinhKhauHieu();
+    suaTin(cq, m.chu + `\n\n👤 ${h(tenNguoi(nguoi))} chọn: ${h(mau.ten)}`, m.phim);
+    return traLoi("Đã đổi câu chào");
+  }
+  if (viec === "ccn") { hoiNhap(chatId, thread, nguoi, "✍️ Nhập câu chào đầu web (tối đa 120 ký tự, gõ - để về câu mặc định):", { viec: "caiDat", ma: "khauHieu" }, "Bánh làm tay mỗi ngày – ngọt vừa, thơm lâu"); return traLoi(); }
+  if (viec === "ccd") {
+    ghiCaiDat("khauHieu", ""); xoaCacheMenu();
+    const m = manHinhKhauHieu(); suaTin(cq, m.chu, m.phim); return traLoi("Đã về câu mặc định");
+  }
+  if (viec === "cct") {
+    const bat = !docCaiDat().khauHieuTuDong;
+    ghiCaiDat("khauHieuTuDong", bat ? "Có" : "Không"); xoaCacheMenu();
+    const m = manHinhKhauHieu(); suaTin(cq, m.chu, m.phim);
+    return traLoi(bat ? "Đã bật tự đổi theo lễ" : "Đã tắt tự đổi theo lễ");
+  }
 
   // ----- Báo cáo & chi phí -----
   if (viec === "bc") { suaTin(cq, baoCaoThang(Number(a)), [[nutM("📈 Tháng này", "bc", "0"), nutM("📉 Tháng trước", "bc", "1")], [nutVe("baocao")]]); return traLoi(); }
@@ -430,6 +453,25 @@ function baoCaoThang(luiThang) {
     `💰 Doanh thu: <b>${tienVN(doanhThu)}</b>\n🥚 Giá vốn: ${tienVN(giaVon)}\n📈 Lãi gộp: ${tienVN(laiGop)}\n` +
     `🏠 Chi phí cố định: ${tienVN(chiPhi)}\n${loiNhuan >= 0 ? "✅" : "🔴"} <b>Lợi nhuận ròng: ${tienVN(loiNhuan)}</b>` +
     (doanhThu ? ` (${Math.round((loiNhuan / doanhThu) * 100)}%)` : "");
+}
+
+// Màn hình chọn câu chào đầu web
+function manHinhKhauHieu() {
+  const cd = docCaiDat();
+  const le = dipLeHomNay();
+  const chu = `<b>✨ Câu chào đầu web</b>\n` +
+    `Đang hiện: ${cd.khauHieu ? "<i>" + h(cd.khauHieu) + "</i>" : "<i>(câu mặc định trong cau-hinh.js)</i>"}\n` +
+    `🤖 Tự đổi theo ngày lễ: <b>${cd.khauHieuTuDong ? "BẬT" : "TẮT"}</b>` +
+    (cd.khauHieuTuDong && le ? ` – đang dịp ${h(le.ten)}` : "") +
+    (cd.khauHieuTuDong && le && cd.khauHieuGoc ? `\n(hết dịp sẽ về: <i>${h(cd.khauHieuGoc)}</i>)` : "") +
+    `\n\nChọn câu mẫu (đặt làm câu cố định), hoặc tự nhập:`;
+  const mau = CAU_CHAO_MAU.map((m, i) => nutM(m.ten, "ccm", String(i)));
+  const hang = [];
+  for (let i = 0; i < mau.length; i += 2) hang.push(mau.slice(i, i + 2));
+  hang.push([nutM("✍️ Tự nhập câu", "ccn"), nutM("↩️ Câu mặc định", "ccd")]);
+  hang.push([nutM(cd.khauHieuTuDong ? "🤖 Tắt tự đổi theo lễ" : "🤖 Bật tự đổi theo lễ", "cct")]);
+  hang.push([nutVe("caidat")]);
+  return { chu, phim: hang };
 }
 
 function ghiCaiDat(ma, giaTri) {
@@ -565,7 +607,9 @@ function xuLyNhapLieu(tin) {
     }
     case "caiDat": {
       let gt = chu;
-      if (tt.ma !== "thongBao") {
+      if (tt.ma === "khauHieu") {
+        gt = chu === "-" ? "" : chu.slice(0, 120);
+      } else if (tt.ma !== "thongBao") {
         gt = tt.ma === "phiGiaoHang" ? docSoTien(chu) : Number(chu.replace(",", "."));
         if (soLoi(gt) || (tt.ma === "phanTramCoc" && gt > 100)) { khoaLai(); gui("Số chưa đúng, nhập lại."); return true; }
       } else if (chu === "-") gt = "";

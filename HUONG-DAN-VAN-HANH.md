@@ -77,6 +77,8 @@ Mã loại, tên, biểu tượng, thứ tự hiện trên web.
 | `phiGiaoHang` | Phí giao (0 = báo phí khi gọi) |
 | `nhanDon` | `Có` / `Không` – **tạm ngưng nhận đơn** (nghỉ Tết, kín lịch). Khách vẫn xem bánh, không đặt được |
 | `thongBao` | Câu báo khách khi tạm ngưng, vd "Tiệm nghỉ Tết đến 10/2" |
+| `khauHieu` | Câu chào đầu web. Trống = câu trong `cau-hinh.js`. Sửa nhanh qua Telegram ⚙️ → ✨ Câu chào đầu web |
+| `khauHieuTuDong` | Có / Không (trống = Có): tự hiện câu ngày lễ khi tới dịp – Noel 10–25/12, Tết (21 ngày trước → 7 ngày sau mùng 1), Valentine 1–14/2, 8/3 (1–8/3), Trung thu (21 ngày trước rằm), 20/10 (10–20/10), 20/11 (10–20/11); hết dịp tự về `khauHieu`. Câu mẫu / ngày âm lịch sửa trong `backend/14_khau-hieu.gs` (Tết, Trung thu có sẵn đến 2031) |
 
 Tên tiệm, số điện thoại, Zalo, địa chỉ, giờ mở cửa, **tài khoản nhận cọc (mã QR)** nằm trong file `cau-hinh.js` → sửa theo mục 7.
 
@@ -140,7 +142,7 @@ Mỗi vùng là 1 **chủ đề** (topic) trong nhóm, có menu nút bấm ghim 
 | 🧾 Đơn hàng | Đơn hôm nay, ngày mai, chưa cọc, tìm theo mã / SĐT. **Tin đơn mới + nhắc cọc tự vào đây** | Đổi trạng thái (nút dưới tin đơn) |
 | 🎂 Menu bánh & phụ kiện | Danh sách, giá từng cỡ, phân loại, đang ẩn/hiện | Ẩn/hiện món, sửa giá, thêm cỡ, mô tả, nhãn, **thêm bánh / phụ kiện mới** |
 | 📊 Báo cáo & chi phí | Lãi lỗ tháng này / trước, chi phí tháng, lãi từng món | Ghi chi phí, sửa giá mua nguyên liệu, thêm nguyên liệu |
-| ⚙️ Cài đặt tiệm | % cọc, đặt trước, phí giao, đang nhận đơn? | Sửa các số trên, **tạm ngưng / mở lại nhận đơn**, câu thông báo, nhắc cọc & tự hủy |
+| ⚙️ Cài đặt tiệm | % cọc, đặt trước, phí giao, đang nhận đơn? | Sửa các số trên, **tạm ngưng / mở lại nhận đơn**, câu thông báo, **✨ câu chào đầu web** (câu mẫu theo lễ / tự nhập / tự đổi theo lễ), nhắc cọc & tự hủy |
 
 **Cài 1 lần:**
 1. Nhóm Telegram → bấm tên nhóm → ✏️ Sửa → bật **Chủ đề (Topics)** → Lưu.
