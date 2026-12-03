@@ -134,6 +134,10 @@ const LA_BAN_TEST = /\/test\//i.test(location.pathname) || CAU_HINH.banTest === 
 const GIO_NHAN = { tu: CAU_HINH.gioNhanTu || "08:00", den: CAU_HINH.gioNhanDen || "20:00" };
 
 // Điện thoại / trình duyệt trong Zalo, Facebook… thường không in được và hay chặn sao chép tự động
+// Khách mở web từ Facebook / Messenger / Instagram (trình duyệt trong app hoặc link có fbclid) → ưu tiên nút Messenger
+const TU_FACEBOOK = /FBAN|FBAV|FB_IAB|Messenger|Instagram/i.test(navigator.userAgent) ||
+  /[?&]fbclid=/.test(location.search) || /facebook\.com|messenger\.com|instagram\.com/i.test(document.referrer);
+const linkMessenger = () => `https://m.me/${encodeURIComponent(CAU_HINH.messenger)}`;
 const LA_DIEN_THOAI = (window.matchMedia && matchMedia("(pointer: coarse)").matches) || /Zalo|FBAN|FBAV|Instagram|Line\//i.test(navigator.userAgent);
 
 // Sao chép chữ: thử cách mới → cách cũ. Trả về true nếu sao chép được.
@@ -190,7 +194,8 @@ function dienThongTinTiem() {
 
   let lienHe = `<a class="nut nut--chinh" href="tel:${anToan(CAU_HINH.soDienThoai.replace(/\s/g, ""))}">📞 ${anToan(CAU_HINH.soDienThoai)}</a>`;
   if (CAU_HINH.zalo) lienHe += `<a class="nut nut--vien" href="https://zalo.me/${anToan(CAU_HINH.zalo)}" target="_blank" rel="noopener">💬 Zalo</a>`;
-  if (CAU_HINH.facebook) lienHe += `<a class="nut nut--vien" href="${anToan(CAU_HINH.facebook)}" target="_blank" rel="noopener">Facebook</a>`;
+  if (CAU_HINH.messenger) lienHe += `<a class="nut nut--vien" href="${linkMessenger()}" target="_blank" rel="noopener">💬 Messenger</a>`;
+  if (CAU_HINH.facebook) lienHe += `<a class="nut nut--vien" href="${anToan(CAU_HINH.facebook)}" target="_blank" rel="noopener">📘 Facebook</a>`;
   $("lienHe").innerHTML = lienHe;
 }
 
@@ -855,12 +860,35 @@ function datTrangThaiNut(trangThai) {
   nut.textContent = { "dang-gui": "Đang gửi...", "gui-lai": "Gửi lại đơn", "binh-thuong": "Đặt bánh" }[trangThai];
 }
 
+// Kênh nhắn tin để gửi đơn: Zalo + Messenger (nếu có). Khách đến từ Facebook → Messenger lên trước, nút chính.
+function kenhNhan() {
+  const ds = [];
+  if (CAU_HINH.zalo) ds.push("Zalo");
+  if (CAU_HINH.messenger) TU_FACEBOOK ? ds.unshift("Messenger") : ds.push("Messenger");
+  return ds.join(" hoặc ");
+}
+function htmlNutGuiDon() {
+  const zalo = CAU_HINH.zalo ? (lop) => `<button type="button" class="nut ${lop} nut--rong" id="nutSaoChepZalo">📋 Sao chép đơn &amp; mở Zalo ${anToan(TEN_GOI)}</button>` : null;
+  const mess = CAU_HINH.messenger ? (lop) => `<button type="button" class="nut ${lop} nut--rong" id="nutSaoChepMess">📋 Sao chép đơn &amp; mở Messenger ${anToan(TEN_GOI)}</button>` : null;
+  const thuTu = TU_FACEBOOK ? [mess, zalo] : [zalo, mess];
+  return thuTu.filter(Boolean).map((f, i) => f(i === 0 ? "nut--chinh" : "nut--vien")).join("");
+}
+
 // Báo gửi thất bại ngay trong giỏ hàng: giữ giỏ, KHÔNG hiện QR, cho gửi lại hoặc gửi qua Zalo
 function baoGuiThatBai(don) {
   $("loiForm").innerHTML = `
     ⚠️ Chưa gửi được đơn tới ${anToan(TEN_GOI)} (mạng chập chờn hoặc hệ thống bận).
     Giỏ hàng và thông tin của bạn vẫn được giữ nguyên – bấm <b>Gửi lại đơn</b> để thử lại.
-    ${CAU_HINH.zalo ? `<br>Hoặc <button type="button" class="nut nut--vien nut--nho-vien" id="nutGuiZalo">📋 Sao chép đơn & mở Zalo</button>` : ""}`;
+    ${CAU_HINH.zalo ? `<br>Hoặc <button type="button" class="nut nut--vien nut--nho-vien" id="nutGuiZalo">📋 Sao chép đơn & mở Zalo</button>` : ""}
+    ${CAU_HINH.messenger ? `<button type="button" class="nut nut--vien nut--nho-vien" id="nutGuiMess">📋 Sao chép đơn & mở Messenger</button>` : ""}`;
+  const nutMess = $("nutGuiMess");
+  if (nutMess) {
+    nutMess.addEventListener("click", async () => {
+      if (await saoChepChu(noiDungDonDangChu(don))) thongBao(`Đã sao chép đơn, dán vào Messenger để gửi ${TEN_GOI}`);
+      else thongBao(`Không sao chép được – bạn chụp màn hình giỏ hàng gửi ${TEN_GOI} nhé`);
+      window.open(linkMessenger(), "_blank", "noopener");
+    });
+  }
   const nutZalo = $("nutGuiZalo");
   if (nutZalo) {
     nutZalo.addEventListener("click", async () => {
@@ -964,11 +992,11 @@ function hienXacNhan(don) {
             : `<p class="nho">${anToan(TEN_GOI)} sẽ gửi thông tin chuyển khoản cọc sau khi nhận và xác nhận đơn.</p>`}
         </div>` : ""}
 
-      ${CAU_HINH.zalo ? `
+      ${CAU_HINH.zalo || CAU_HINH.messenger ? `
         <div class="bao-zalo">
-          <p>📣 <b>Bạn vui lòng sao chép đơn và gửi Zalo thông báo cho ${anToan(TEN_GOI)} nhé!</b><br>
-          <small>Bấm nút bên dưới: đơn được sao chép sẵn, Zalo của ${anToan(TEN_GOI)} sẽ mở ra – bạn chỉ cần dán (giữ ngón tay → Dán) và gửi.</small></p>
-          <button type="button" class="nut nut--chinh nut--rong" id="nutSaoChepZalo">📋 Sao chép đơn &amp; mở Zalo ${anToan(TEN_GOI)}</button>
+          <p>📣 <b>Bạn vui lòng sao chép đơn và nhắn ${kenhNhan()} thông báo cho ${anToan(TEN_GOI)} nhé!</b><br>
+          <small>Bấm nút bên dưới: đơn được sao chép sẵn, khung chat với ${anToan(TEN_GOI)} sẽ mở ra – bạn chỉ cần dán (giữ ngón tay → Dán) và gửi.</small></p>
+          ${htmlNutGuiDon()}
         </div>` : ""}
 
       ${htmlNhacHoaQua(don.tienKem)}
@@ -980,6 +1008,7 @@ function hienXacNhan(don) {
         rồi dán vào Zalo gửi ${anToan(TEN_GOI)} nhé (hoặc chụp màn hình hóa đơn gửi ${anToan(TEN_GOI)}).</p>
         <textarea readonly rows="8" id="noiDungChepTay"></textarea>
         ${CAU_HINH.zalo ? `<a class="nut nut--chinh nut--rong" href="https://zalo.me/${anToan(CAU_HINH.zalo)}" target="_blank" rel="noopener">💬 Mở Zalo ${anToan(TEN_GOI)}</a>` : ""}
+        ${CAU_HINH.messenger ? `<a class="nut nut--vien nut--rong" href="${linkMessenger()}" target="_blank" rel="noopener">💬 Mở Messenger ${anToan(TEN_GOI)}</a>` : ""}
       </div>
 
       <div class="xac-nhan__nut">
@@ -1008,6 +1037,11 @@ function hienXacNhan(don) {
     $("nutSaoChepZalo").addEventListener("click", async () => {
       // Chỉ mở Zalo khi đã có nội dung để dán; nếu không, khách chép tay trong ô rồi bấm "Mở Zalo shop"
       if (await saoChep()) window.open(`https://zalo.me/${CAU_HINH.zalo}`, "_blank", "noopener");
+    });
+  }
+  if ($("nutSaoChepMess")) {
+    $("nutSaoChepMess").addEventListener("click", async () => {
+      if (await saoChep()) window.open(linkMessenger(), "_blank", "noopener");
     });
   }
   if ($("nutInHoaDon")) $("nutInHoaDon").addEventListener("click", () => window.print());

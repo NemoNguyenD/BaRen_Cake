@@ -594,3 +594,6 @@ body {
     background: rgba(255, 255, 255, .9); box-shadow: 0 2px 8px rgba(0, 0, 0, .18);
   }
 }
+
+/* Hai nút gửi đơn (Zalo + Messenger) xếp chồng: chừa khoảng cách */
+.bao-zalo .nut + .nut { margin-top: 8px; }

@@ -11,7 +11,8 @@ const CAU_HINH = {
   khauHieu: "Bánh làm tay mỗi ngày – ngọt vừa, thơm lâu, đẹp như lời chúc",
   soDienThoai: "0356650719",
   zalo: "0356650719",          // số Zalo, viết liền không cách
-  facebook: "",                 // link trang Facebook, để "" nếu chưa có
+  facebook: "https://www.facebook.com/profile.php?id=61596857684204",                 // link trang Facebook, vd "https://www.facebook.com/barencake" – để "" nếu chưa có
+  messenger: "61596857684204",                // username hoặc ID của Trang Facebook, vd "barencake" → nút 💬 Messenger (m.me). "" = ẩn
   diaChi: "200/2 Vĩnh Hưng",
   gioMoCua: "8:00 – 20:00 mỗi ngày",
 
