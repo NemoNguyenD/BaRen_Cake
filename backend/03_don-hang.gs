@@ -69,13 +69,21 @@ function taoDon(duLieu) {
   return { ok: true, maDon: don.maDon, monHang: don.monHang, tamTinh: don.tamTinh, tienBanh: don.tienBanh, tienKem: don.tienKem, phiGiao, phanTramCoc, tienCoc };
 }
 
+// Số di động Việt Nam (giống web): bỏ khoảng trắng/chấm/gạch/ngoặc, đổi +84/84 → 0; 10 số, đầu 03x/05x/07x/08x/09x.
+const SDT_HOP_LE = /^0(3[2-9]|5[25689]|7[06-9]|8[1-9]|9\d)\d{7}$/;
+function chuanHoaSdt(so) {
+  let s = String(so || "").replace(/[\s.\-()]/g, "").slice(0, 20);
+  if (/^\+?84\d{9}$/.test(s)) s = "0" + s.replace(/^\+?84/, "");
+  return s.slice(0, 15);
+}
+
 function lamSachKhach(d) {
   const ngan = (s) => String(s || "").trim().slice(0, DO_DAI_TOI_DA.ngan);
   const dai = (s) => String(s || "").trim().slice(0, DO_DAI_TOI_DA.dai);
   const hinhThuc = d.hinhThuc === "Giao tận nơi" ? "Giao tận nơi" : "Lấy ở nhà Ren";
   return {
     hoTen: ngan(d.hoTen),
-    soDienThoai: String(d.soDienThoai || "").replace(/[\s.\-]/g, "").slice(0, 15),
+    soDienThoai: chuanHoaSdt(d.soDienThoai),
     ngayNhan: ngan(d.ngayNhan),
     gioNhan: ngan(d.gioNhan),
     hinhThuc,
@@ -87,7 +95,7 @@ function lamSachKhach(d) {
 
 function kiemTraKhach(k, caiDat) {
   if (!k.hoTen) return "Vui lòng nhập họ tên.";
-  if (!/^(0|\+84)\d{9,10}$/.test(k.soDienThoai)) return "Số điện thoại chưa đúng.";
+  if (!SDT_HOP_LE.test(k.soDienThoai)) return "Số điện thoại chưa đúng – cần số di động Việt Nam 10 số, VD: 0912345678.";
   if (!/^\d{4}-\d{2}-\d{2}$/.test(k.ngayNhan)) return "Ngày nhận chưa đúng.";
   if (!/^\d{2}:\d{2}$/.test(k.gioNhan)) return "Giờ nhận chưa đúng.";
   const ngaySomNhat = Utilities.formatDate(

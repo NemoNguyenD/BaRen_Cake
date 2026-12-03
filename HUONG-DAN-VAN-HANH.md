@@ -234,7 +234,7 @@ Chi tiết cài clasp lần đầu: `backend/README.md`. **Không copy dán code
 
 - [ ] Sheet chính: `.\day-len.ps1 chinh` → mở lại Sheet → **🛠 Sửa lỗi công thức & sắp xếp bảng**
 - [ ] Xóa bánh/phụ kiện mẫu trong Sheet chính, nhập menu thật + ảnh thật
-- [ ] Xóa ảnh mẫu không dùng trong `anh/` (`kem-dau-tay-*`, `kem-socola-*`, `mousse-chanh-day-*`, `logo-goc.jpg`)
+- [x] Xóa ảnh mẫu không dùng trong `anh/` (`kem-dau-tay-*`, `kem-socola-*`, `mousse-chanh-day-*`, `logo-goc.jpg`)
 - [ ] Tab Cai dat: % cọc, số ngày đặt trước, phí giao đúng
 - [ ] `cau-hinh.js`: số điện thoại, Zalo, địa chỉ, giờ mở cửa, tài khoản ngân hàng đúng
 - [ ] Đặt 1 đơn thật trên web chính → nhận Telegram → quét QR thấy đúng số tiền + nội dung → hủy đơn đó

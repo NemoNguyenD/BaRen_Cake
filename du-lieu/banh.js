@@ -43,7 +43,6 @@ const DANH_SACH_BANH = [
       { ten: "24 cm (12–15 người)", gia: 650000 },
       { ten: "28 cm (18–20 người)", gia: 850000 },
     ],
-    anh: ["anh/kem-dau-tay-1.jpg", "anh/kem-dau-tay-2.jpg"],   // ảnh mẫu để thử – thay bằng ảnh thật
     bieuTuong: "🍓",
     nhan: "Bán chạy",
   },
@@ -58,7 +57,6 @@ const DANH_SACH_BANH = [
       { ten: "16 cm (4–6 người)", gia: 380000 },
       { ten: "20 cm (8–10 người)", gia: 520000 },
     ],
-    anh: ["anh/kem-socola-1.jpg", "anh/kem-socola-2.jpg"],     // ảnh mẫu để thử
     bieuTuong: "🍫",
     nhan: "",
   },
@@ -88,7 +86,6 @@ const DANH_SACH_BANH = [
       { ten: "16 cm", gia: 320000 },
       { ten: "Hộp 4 cốc nhỏ", gia: 160000 },
     ],
-    anh: ["anh/mousse-chanh-day-1.jpg", "anh/mousse-chanh-day-2.jpg"], // ảnh mẫu để thử
     bieuTuong: "💛",
     nhan: "",
   },

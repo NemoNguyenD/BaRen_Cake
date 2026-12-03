@@ -663,9 +663,18 @@ function taoMaDonTam() {
   return `${LA_BAN_TEST ? "TEST-" : ""}DB${ngay}-${hai(n.getHours())}${hai(n.getMinutes())}${hai(Math.floor(Math.random() * 100))}`;
 }
 
+// Số di động Việt Nam: bỏ khoảng trắng/dấu chấm/gạch/ngoặc, đổi +84/84 → 0.
+// Hợp lệ: 10 số, đầu 03x, 05x, 07x, 08x, 09x theo dải nhà mạng đang dùng (không nhận số bàn).
+const SDT_HOP_LE = /^0(3[2-9]|5[25689]|7[06-9]|8[1-9]|9\d)\d{7}$/;
+function chuanHoaSdt(so) {
+  let s = String(so || "").replace(/[\s.\-()]/g, "");
+  if (/^\+?84\d{9}$/.test(s)) s = "0" + s.replace(/^\+?84/, "");
+  return s;
+}
+
 function kiemTraForm(du) {
   if (!du.hoTen.trim()) return "Vui lòng nhập họ tên.";
-  if (!/^(0|\+84)\d{9,10}$/.test(du.soDienThoai.replace(/[\s.]/g, ""))) return "Số điện thoại chưa đúng.";
+  if (!SDT_HOP_LE.test(chuanHoaSdt(du.soDienThoai))) return "Số điện thoại chưa đúng – cần số di động Việt Nam 10 số, VD: 0912345678.";
   if (!du.ngayNhan) return "Vui lòng chọn ngày nhận.";
   if (du.ngayNhan < $("formDat").elements.ngayNhan.min) return `Vui lòng đặt trước ít nhất ${CAU_HINH.soNgayDatTruoc} ngày.`;
   if (!du.gioNhan) return "Vui lòng chọn giờ nhận.";
@@ -732,7 +741,7 @@ async function xuLyDatBanh(e) {
   const cat = (chu, toiDa) => String(chu || "").trim().slice(0, toiDa); // chặn chữ quá dài
   const khach = {
     hoTen: cat(du.hoTen, 50),
-    soDienThoai: cat(du.soDienThoai, 15),
+    soDienThoai: chuanHoaSdt(du.soDienThoai),
     ngayNhan: du.ngayNhan,
     gioNhan: du.gioNhan,
     hinhThuc: du.hinhThuc,
@@ -1198,6 +1207,11 @@ function ganSuKien() {
   });
 
   $("formDat").addEventListener("submit", xuLyDatBanh);
+  // Rời ô số điện thoại → tự gọn lại thành 0xxxxxxxxx nếu đúng (vd "+84 912 345 678" → "0912345678")
+  $("formDat").elements.soDienThoai.addEventListener("blur", (e) => {
+    const so = chuanHoaSdt(e.target.value);
+    if (SDT_HOP_LE.test(so)) e.target.value = so;
+  });
   $("nutDonVuaDat").addEventListener("click", () => {
     const don = docDonVuaDat();
     if (don) hienXacNhan(don);
