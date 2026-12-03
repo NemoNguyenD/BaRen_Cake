@@ -585,3 +585,12 @@ body {
 /* Giá theo cỡ + phân loại đang chọn (ẩn khi cỡ không có phân loại) */
 #giaDangChon { font-size: 18px; margin: 10px 0 0; }
 #giaDangChon:empty { display: none; }
+
+/* Điện thoại: nút ✕ ở hộp chi tiết không chiếm chỗ (float làm nội dung bị hẹp/lệch)
+   → nút nằm đè lên góc phải trên của ảnh, vẫn dính khi cuộn. Máy tính giữ nguyên. */
+@media (max-width: 719px) {
+  #hopChiTiet .hop__dong {
+    float: none; display: block; margin: 0 0 -36px auto;   /* -36px = cao nút → nội dung không bị đẩy xuống */
+    background: rgba(255, 255, 255, .9); box-shadow: 0 2px 8px rgba(0, 0, 0, .18);
+  }
+}
