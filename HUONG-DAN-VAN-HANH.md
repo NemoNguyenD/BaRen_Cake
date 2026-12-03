@@ -7,7 +7,7 @@ Dành cho chủ tiệm và người phụ trách web. Không cần biết lập 
 | Web cho khách | https://nemonguyend.github.io/BaRen_Cake/ |
 | Web thử nghiệm | https://nemonguyend.github.io/BaRen_Cake/test/ (băng vàng "🧪 BẢN THỬ NGHIỆM") |
 | Dữ liệu (menu, đơn, lãi lỗ) | Google Sheet **chính** – menu **🎂 Tiệm bánh** trên thanh công cụ |
-| Báo đơn mới | Nhóm Telegram **BaRen_cake** (bot @BaRemCake_bot) |
+| Báo đơn mới | Nhóm Telegram **BaRen_cake** (bot @BaRenCake_bot) |
 | Code | GitHub `NemoNguyenD/BaRen_Cake` – nhánh `main` (web chính), `Test` (web thử) |
 
 ---
@@ -103,7 +103,7 @@ Tên tiệm, số điện thoại, Zalo, địa chỉ, giờ mở cửa, **tài 
 | Việc | Cách làm |
 |---|---|
 | Thử bot còn chạy | 🎂 → 🔔 Gửi tin thử Telegram |
-| Đổi nhóm nhận tin | Thêm bot vào nhóm mới → gửi `/start@BaRemCake_bot` trong nhóm → 🎂 → 🔔 Cài báo đơn qua Telegram |
+| Đổi nhóm nhận tin | Thêm bot vào nhóm mới → gửi `/start@BaRenCake_bot` trong nhóm → 🎂 → 🔔 Cài báo đơn qua Telegram |
 | Tắt báo | 🎂 → 🔕 Tắt báo đơn Telegram |
 | Lỗi hệ thống | Tự báo "⚠️ LỖI HỆ THỐNG WEB BaRen" (tối đa 1 tin / 10 phút mỗi lỗi) → mở Apps Script → **Lần thực thi** xem chi tiết, hoặc gửi ảnh cho người phụ trách |
 
