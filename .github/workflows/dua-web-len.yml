@@ -21,20 +21,19 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  dua-len:
+  # Job 1: ghép web + đóng gói. Tách riêng job đưa lên để tránh lỗi
+  # "No artifacts named github-pages" (bước đưa lên tìm gói quá sớm khi chạy chung 1 job).
+  dong-goi:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.trien-khai.outputs.page_url }}
     steps:
       - name: Lấy code nhánh main
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: main
           path: nhanh-main
 
       - name: Lấy code nhánh Test
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: Test
           path: nhanh-test
@@ -50,10 +49,18 @@ jobs:
 
       - uses: actions/configure-pages@v5
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
+  # Job 2: đưa gói lên GitHub Pages
+  dua-len:
+    needs: dong-goi
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.trien-khai.outputs.page_url }}
+    steps:
       - name: Đưa lên GitHub Pages
         id: trien-khai
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
