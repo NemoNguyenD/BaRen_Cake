@@ -1,14 +1,14 @@
-# Hướng dẫn vận hành BaRem cake
+# Hướng dẫn vận hành BaRen cake
 
 Dành cho chủ tiệm và người phụ trách web. Không cần biết lập trình cho phần 1–6.
 
 | Thứ | Ở đâu |
 |---|---|
-| Web cho khách | https://nemonguyend.github.io/barem-cake/ |
-| Web thử nghiệm | https://nemonguyend.github.io/barem-cake/test/ (băng vàng "🧪 BẢN THỬ NGHIỆM") |
+| Web cho khách | https://nemonguyend.github.io/BaRen_Cake/ |
+| Web thử nghiệm | https://nemonguyend.github.io/BaRen_Cake/test/ (băng vàng "🧪 BẢN THỬ NGHIỆM") |
 | Dữ liệu (menu, đơn, lãi lỗ) | Google Sheet **chính** – menu **🎂 Tiệm bánh** trên thanh công cụ |
-| Báo đơn mới | Nhóm Telegram **BaRem_cake** (bot @BaRemCake_bot) |
-| Code | GitHub `NemoNguyenD/barem-cake` – nhánh `main` (web chính), `Test` (web thử) |
+| Báo đơn mới | Nhóm Telegram **BaRen_cake** (bot @BaRemCake_bot) |
+| Code | GitHub `NemoNguyenD/BaRen_Cake` – nhánh `main` (web chính), `Test` (web thử) |
 
 ---
 
@@ -105,7 +105,7 @@ Tên tiệm, số điện thoại, Zalo, địa chỉ, giờ mở cửa, **tài 
 | Thử bot còn chạy | 🎂 → 🔔 Gửi tin thử Telegram |
 | Đổi nhóm nhận tin | Thêm bot vào nhóm mới → gửi `/start@BaRemCake_bot` trong nhóm → 🎂 → 🔔 Cài báo đơn qua Telegram |
 | Tắt báo | 🎂 → 🔕 Tắt báo đơn Telegram |
-| Lỗi hệ thống | Tự báo "⚠️ LỖI HỆ THỐNG WEB BaRem" (tối đa 1 tin / 10 phút mỗi lỗi) → mở Apps Script → **Lần thực thi** xem chi tiết, hoặc gửi ảnh cho người phụ trách |
+| Lỗi hệ thống | Tự báo "⚠️ LỖI HỆ THỐNG WEB BaRen" (tối đa 1 tin / 10 phút mỗi lỗi) → mở Apps Script → **Lần thực thi** xem chi tiết, hoặc gửi ảnh cho người phụ trách |
 
 ### Nút bấm đổi trạng thái ngay trên Telegram
 Tin đơn mới có nút **💰 Đã nhận cọc · 👨‍🍳 Đang làm · 📦 Đã giao · ❌ Hủy** → bấm là Sheet cập nhật, tin trong nhóm hiện trạng thái + ai bấm, lúc nào (cũng ghi vào cột *Ghi chú của tiệm*).
@@ -163,7 +163,7 @@ Mọi thay đổi ghi thẳng vào Sheet, web cập nhật ngay; tin xác nhận
 
 ## 6. An toàn dữ liệu – BẮT BUỘC đọc
 
-1. **Sao lưu Sheet mỗi tuần**: Tệp → Tạo bản sao → đặt tên `BaRem backup 2026-12-07` (lưu thư mục riêng trên Drive).
+1. **Sao lưu Sheet mỗi tuần**: Tệp → Tạo bản sao → đặt tên `BaRen backup 2026-12-07` (lưu thư mục riêng trên Drive).
    Xóa nhầm → Tệp → **Nhật ký phiên bản** → khôi phục bản cũ.
 2. **Chia sẻ Sheet**: chỉ người cần thiết, quyền **Người chỉnh sửa** cho người tin cậy. **Không** bật "Bất kỳ ai có đường liên kết".
 3. Sheet chứa **tên + số điện thoại + địa chỉ khách** → không chụp màn hình gửi nhóm công khai, không gửi kết quả `getUpdates` của Telegram cho người khác.

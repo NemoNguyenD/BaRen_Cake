@@ -125,7 +125,7 @@ function manHinhVung(vung) {
     };
   }
   return {
-    chu: "<b>🎂 Quản lý BaRem</b>\nChọn vùng:",
+    chu: "<b>🎂 Quản lý BaRen</b>\nChọn vùng:",
     phim: Object.keys(VUNG).map((v) => [nutM(VUNG[v], "v", v)]),
   };
 }

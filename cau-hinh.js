@@ -7,7 +7,7 @@
 
 const CAU_HINH = {
   // ----- Thông tin tiệm -----
-  tenTiem: "BaRem cake",
+  tenTiem: "BaRen cake",
   khauHieu: "Bánh làm tay mỗi ngày – ngọt vừa, thơm lâu, đẹp như lời chúc",
   soDienThoai: "0356650719",
   zalo: "0356650719",          // số Zalo, viết liền không cách
@@ -57,7 +57,7 @@ const CAU_HINH = {
   web3formsKey: "1c850095-7ea1-454c-9658-8ae5cb58b8f8",
 
   // ----- Báo đơn mới qua TELEGRAM (trạm Cloudflare Worker, xem hướng dẫn mục 11) -----
-  // Dán link Worker vào đây, vd "https://barem-tele.ten-ban.workers.dev". Để "" = không báo Telegram.
+  // Dán link Worker vào đây, vd "https://baren-tele.ten-ban.workers.dev". Để "" = không báo Telegram.
   // Link này để công khai là bình thường: mã bot nằm trong Cloudflare, không nằm ở đây.
   linkTelegram: "",
 };

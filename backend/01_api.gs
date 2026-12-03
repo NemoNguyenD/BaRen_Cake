@@ -43,7 +43,7 @@ function xuLyAnToan(ham) {
   } catch (err) {
     console.error(err);
     baoLoiHeThong(err);   // báo Telegram cho chủ tiệm (xem 08_thong-bao.gs)
-    ketQua = loi("Hệ thống đang bận, vui lòng thử lại hoặc liên hệ Rem.");
+    ketQua = loi("Hệ thống đang bận, vui lòng thử lại hoặc liên hệ Ren.");
   }
   return ContentService.createTextOutput(JSON.stringify(ketQua)).setMimeType(ContentService.MimeType.JSON);
 }

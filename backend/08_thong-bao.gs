@@ -155,7 +155,7 @@ function baoLoiHeThong(err) {
     const luc = Utilities.formatDate(new Date(), "Asia/Ho_Chi_Minh", "dd/MM/yyyy HH:mm");
     const chatLoi = PropertiesService.getScriptProperties().getProperty(KHOA_TELEGRAM.chatIdLoi);
     guiTelegram(
-      `⚠️ <b>LỖI HỆ THỐNG WEB BaRem</b>\n🕒 ${luc}\n❗ ${maHoaHtml(thongDiep)}\n` +
+      `⚠️ <b>LỖI HỆ THỐNG WEB BaRen</b>\n🕒 ${luc}\n❗ ${maHoaHtml(thongDiep)}\n` +
       `👉 Khách có thể không đặt được bánh. Xem chi tiết: Apps Script → Lần thực thi.`,
       chatLoi || undefined);
   } catch (e) {

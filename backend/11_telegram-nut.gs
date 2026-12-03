@@ -243,7 +243,7 @@ function xuLyLenh(tin) {
   if (["/menu", "/taovung", "/ganvung"].includes(lenh)) return xuLyLenhQuanLy(tin, lenh, phanSau);
 
   if (lenh === "/giup" || lenh === "/start") {
-    return gui("<b>Lệnh của bot BaRem</b>\n/homnay – đơn nhận bánh hôm nay\n/chuacoc – đơn chưa nhận cọc\n/don DB261205-003 – xem 1 đơn + nút đổi trạng thái\n/menu – quản lý theo vùng: đơn, menu bánh, báo cáo, cài đặt\n/tudong – bật/tắt nhắc cọc &amp; tự hủy đơn\n/taovung – tạo chủ đề cho từng vùng\n/xinquyen – xin quyền bấm nút");
+    return gui("<b>Lệnh của bot BaRen</b>\n/homnay – đơn nhận bánh hôm nay\n/chuacoc – đơn chưa nhận cọc\n/don DB261205-003 – xem 1 đơn + nút đổi trạng thái\n/menu – quản lý theo vùng: đơn, menu bánh, báo cáo, cài đặt\n/tudong – bật/tắt nhắc cọc &amp; tự hủy đơn\n/taovung – tạo chủ đề cho từng vùng\n/xinquyen – xin quyền bấm nút");
   }
 
   if (lenh === "/tudong") return gui(noiDungTuDong(), banPhimTuDong());

@@ -1,4 +1,4 @@
-# Backend BaRem cake (Google Apps Script + Google Sheet)
+# Backend BaRen cake (Google Apps Script + Google Sheet)
 
 Code backend nằm trong Git, **không copy dán tay** nữa. Đẩy lên Google bằng 1 lệnh nhờ công cụ **clasp** của Google.
 
@@ -31,7 +31,7 @@ Thư mục này **không** được đưa lên trang web (đã loại trong `.gi
 ## Quy trình sửa backend
 ```powershell
 cd ...\09_pushgit\barem-cake\backend
-.\day-len.ps1 test      # đẩy lên Sheet test → thử trên https://nemonguyend.github.io/barem-cake/test/
+.\day-len.ps1 test      # đẩy lên Sheet test → thử trên https://nemonguyend.github.io/BaRen_Cake/test/
 # ổn rồi:
 .\day-len.ps1 chinh     # đẩy lên Sheet chính (hỏi xác nhận)
 ```

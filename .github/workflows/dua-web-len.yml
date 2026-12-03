@@ -1,6 +1,6 @@
 # Tự đưa web lên GitHub Pages mỗi khi đẩy code lên nhánh main hoặc Test.
-#   Nhánh main  →  https://nemonguyend.github.io/barem-cake/        (web chính cho khách)
-#   Nhánh Test  →  https://nemonguyend.github.io/barem-cake/test/   (bản thử nghiệm)
+#   Nhánh main  →  https://nemonguyend.github.io/BaRen_Cake/        (web chính cho khách)
+#   Nhánh Test  →  https://nemonguyend.github.io/BaRen_Cake/test/   (bản thử nghiệm)
 # File .md (README, hướng dẫn vận hành) chỉ để đọc trên GitHub, không đưa lên web.
 # Cần bật 1 lần: Settings → Pages → Source: GitHub Actions
 #                Settings → Environments → github-pages → cho phép nhánh Test

@@ -11,7 +11,7 @@ function taoDon(duLieu) {
   if (duLieu.website) return loi("Yêu cầu không hợp lệ");
 
   const menu = layMenu();
-  if (!menu.caiDat.nhanDon) return loi(menu.caiDat.thongBao || "Rem đang tạm ngưng nhận đơn online, vui lòng gọi điện.");
+  if (!menu.caiDat.nhanDon) return loi(menu.caiDat.thongBao || "Ren đang tạm ngưng nhận đơn online, vui lòng gọi điện.");
 
   // 2. Kiểm tra thông tin khách
   const khach = lamSachKhach(duLieu);
@@ -23,8 +23,8 @@ function taoDon(duLieu) {
   if (tinh.loi) return loi(tinh.loi);
 
   // 4. Chống spam (chỉ đếm đơn hợp lệ)
-  if (!choPhepDatTiep(khach.soDienThoai)) return loi("Bạn vừa đặt nhiều đơn, vui lòng thử lại sau ít phút hoặc gọi Rem.");
-  if (!duoiGioiHanTong()) return loi("Rem đang nhận quá nhiều đơn cùng lúc, vui lòng thử lại sau 1 phút.");
+  if (!choPhepDatTiep(khach.soDienThoai)) return loi("Bạn vừa đặt nhiều đơn, vui lòng thử lại sau ít phút hoặc gọi Ren.");
+  if (!duoiGioiHanTong()) return loi("Ren đang nhận quá nhiều đơn cùng lúc, vui lòng thử lại sau 1 phút.");
 
   const phiGiao = khach.hinhThuc === "Giao tận nơi" ? menu.caiDat.phiGiaoHang : 0;
   const phanTramCoc = menu.caiDat.phanTramCoc;

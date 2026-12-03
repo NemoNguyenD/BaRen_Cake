@@ -121,10 +121,10 @@ function thoiDiemVN() {
   return `${hai(n.getDate())}/${hai(n.getMonth() + 1)}/${n.getFullYear()} ${hai(n.getHours())}:${hai(n.getMinutes())}`;
 }
 
-// Cách gọi tiệm trong các câu thông báo (vd "Rem sẽ gọi lại…") và ở các tiêu đề lớn (vd "Cảm ơn… tại BaRem").
-// Đổi được trong cau-hinh.js bằng 2 dòng: tenGoi: "Rem", tenLon: "BaRem",
-const TEN_GOI = CAU_HINH.tenGoi || "Rem";
-const TEN_LON = CAU_HINH.tenLon || "BaRem";
+// Cách gọi tiệm trong các câu thông báo (vd "Ren sẽ gọi lại…") và ở các tiêu đề lớn (vd "Cảm ơn… tại BaRen").
+// Đổi được trong cau-hinh.js bằng 2 dòng: tenGoi: "Ren", tenLon: "BaRen",
+const TEN_GOI = CAU_HINH.tenGoi || "Ren";
+const TEN_LON = CAU_HINH.tenLon || "BaRen";
 
 // BẢN THỬ NGHIỆM: web chạy ở đường dẫn .../test/ (nhánh Test trên GitHub) hoặc cau-hinh.js có banTest: true.
 // Khi đó: hiện băng "BẢN THỬ NGHIỆM", mã đơn có chữ TEST-, email/Telegram ghi rõ là đơn thử.
@@ -802,7 +802,7 @@ async function xuLyDatBanh(e) {
   // 4b. Thành công: xác nhận + QR, xóa giỏ, nhớ đơn để khách xem lại
   donChoGuiLai = null;
   luuDonVuaDat(don);
-  // Báo Telegram cho Rem (khi dùng Google Sheet thì backend tự báo, không gửi trùng)
+  // Báo Telegram cho Ren (khi dùng Google Sheet thì backend tự báo, không gửi trùng)
   if (!coBackend() && don.daLuu) baoDonTelegram(don);
   datTrangThaiNut("binh-thuong");
   $("hopGio").close();
@@ -1250,7 +1250,7 @@ function veBangTest() {
   const bang = document.createElement("div");
   bang.id = "bangTest";
   bang.className = "bang-test";
-  bang.textContent = "🧪 BẢN THỬ NGHIỆM – đơn đặt ở đây chỉ để kiểm tra web, Rem sẽ không làm bánh.";
+  bang.textContent = "🧪 BẢN THỬ NGHIỆM – đơn đặt ở đây chỉ để kiểm tra web, Ren sẽ không làm bánh.";
   document.querySelector(".dau-trang").before(bang);
 }
 

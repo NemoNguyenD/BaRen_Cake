@@ -1,9 +1,9 @@
-# BaRem cake – web đặt bánh
+# BaRen cake – web đặt bánh
 
 Web bán bánh làm tay cho tiệm nhỏ: khách xem bánh, chọn cỡ, đặt online, cọc bằng mã QR; chủ tiệm quản lý đơn, menu, lãi lỗ ngay trong Google Sheet và đổi trạng thái đơn bằng nút bấm trên Telegram.
 **Chi phí vận hành: 0đ** (GitHub Pages + Google Apps Script + Google Sheet + Telegram bot).
 
-🌐 Web: https://nemonguyend.github.io/barem-cake/ · 📘 Vận hành: [HUONG-DAN-VAN-HANH.md](HUONG-DAN-VAN-HANH.md)
+🌐 Web: https://nemonguyend.github.io/BaRen_Cake/ · 📘 Vận hành: [HUONG-DAN-VAN-HANH.md](HUONG-DAN-VAN-HANH.md)
 
 ## ✨ Đã làm được
 
@@ -71,8 +71,8 @@ flowchart TD
 
 | Nhánh | Dùng để | Địa chỉ |
 |---|---|---|
-| `main` | **Web chính** cho khách | https://nemonguyend.github.io/barem-cake/ |
-| `Test` | **Bản thử nghiệm** khi phát triển | https://nemonguyend.github.io/barem-cake/test/ |
+| `main` | **Web chính** cho khách | https://nemonguyend.github.io/BaRen_Cake/ |
+| `Test` | **Bản thử nghiệm** khi phát triển | https://nemonguyend.github.io/BaRen_Cake/test/ |
 
 Mỗi lần đẩy code lên `main` hoặc `Test`, GitHub tự đưa web lên (xem tab **Actions**, file `.github/workflows/dua-web-len.yml`).
 Bản test có băng vàng "🧪 BẢN THỬ NGHIỆM", mã đơn bắt đầu bằng `TEST-`, email ghi `[TEST]`.
@@ -89,4 +89,4 @@ Code nằm ở `backend/` – đẩy lên Google bằng `backend\day-len.ps1 tes
 | `/` (main) | Sheet **chính** | `linkBackend` trong `cau-hinh.js` |
 | `/test/` (Test) | Sheet **test** (đơn thử không lẫn đơn thật) | `linkBackendTest` trong `cau-hinh.js` (để trống = dùng chung Sheet chính) |
 
-Backend gặp lỗi → tự báo Telegram "⚠️ LỖI HỆ THỐNG WEB BaRem" (tối đa 1 tin / 10 phút cho mỗi lỗi).
+Backend gặp lỗi → tự báo Telegram "⚠️ LỖI HỆ THỐNG WEB BaRen" (tối đa 1 tin / 10 phút cho mỗi lỗi).
