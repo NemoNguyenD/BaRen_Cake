@@ -12,7 +12,7 @@ Web bán bánh làm tay cho tiệm nhỏ: khách xem bánh, chọn cỡ, đặt 
 - Mỗi bánh 1–5 cỡ; từng cỡ có thể có **phân loại** riêng (vd hộp giấy / hộp mica +20.000đ)
 - Phụ kiện bán kèm (hoa, hộp quà, nến, thiệp) 1–5 cỡ/loại – chỉ đặt kèm khi có bánh
 - Giỏ hàng nhớ trên máy, tự cập nhật khi tiệm đổi giá
-- Đặt bánh: chọn ngày/giờ nhận, nhận tại tiệm hoặc giao tận nơi, chữ trên bánh, ghi chú
+- Đặt bánh: chọn ngày/giờ nhận, lấy ở nhà Ren hoặc giao tận nơi, chữ trên bánh, ghi chú
 - **Cọc % tiền bánh** (không tính phụ kiện, phí giao) + **mã QR VietQR** điền sẵn số tiền và nội dung = mã đơn
 - Hóa đơn tạm, gửi đơn qua Zalo, **tra cứu trạng thái đơn** bằng mã đơn + 4 số cuối điện thoại
 - Giao diện điện thoại 2 cột, nút "Xem thêm", thẻ chia sẻ đẹp khi gửi link Zalo/Facebook

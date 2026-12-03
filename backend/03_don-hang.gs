@@ -72,7 +72,7 @@ function taoDon(duLieu) {
 function lamSachKhach(d) {
   const ngan = (s) => String(s || "").trim().slice(0, DO_DAI_TOI_DA.ngan);
   const dai = (s) => String(s || "").trim().slice(0, DO_DAI_TOI_DA.dai);
-  const hinhThuc = d.hinhThuc === "Giao tận nơi" ? "Giao tận nơi" : "Lấy tại tiệm";
+  const hinhThuc = d.hinhThuc === "Giao tận nơi" ? "Giao tận nơi" : "Lấy ở nhà Ren";
   return {
     hoTen: ngan(d.hoTen),
     soDienThoai: String(d.soDienThoai || "").replace(/[\s.\-]/g, "").slice(0, 15),
