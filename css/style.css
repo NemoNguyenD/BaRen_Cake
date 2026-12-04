@@ -607,9 +607,9 @@ body {
   background-size: 150px 150px;
 }
 :root[data-su-kien="tet"] {
-  --mau-chinh: #bd3038; --mau-chinh-dam: #92232b; --mau-phu: #e6b94e;
-  --mau-chu: #542d27; --mau-chu-nhat: #765147; --mau-nen: #fff8eb; --mau-nen-2: #f6e7c8;
-  --mau-the: #fffdf6; --mau-vien: #e8c982; --bong: 0 8px 0 #ecd7a8;
+  --mau-chinh: #bf202c; --mau-chinh-dam: #941722; --mau-phu: #e4b342;
+  --mau-chu: #51272a; --mau-chu-nhat: #75464a; --mau-nen: #fff7e8; --mau-nen-2: #f8e8c8;
+  --mau-the: #fffaf0; --mau-vien: #e5bf70; --bong: 0 6px 0 #e9d4a9;
 }
 :root[data-su-kien="valentine"] {
   --mau-chinh: #e64d78; --mau-chinh-dam: #bd315c; --mau-phu: #ffd5df;
@@ -656,3 +656,16 @@ body {
   #tra-cuu { padding-block: 36px; }
   .chan-trang__trong { grid-template-columns: minmax(0, 1fr) auto; }
 }
+
+/* Tết Việt: đèn lồng, mây vàng và hoa mai thay cho chấm cốm nhiều màu. */
+:root[data-su-kien="tet"] body {
+  background-color: #fff7e8;
+  background-image: url("../anh/hoa-tiet-tet.svg");
+  background-size: 360px 320px;
+}
+:root[data-su-kien="tet"] .dau-trang { border-bottom: 2px solid #e4b342; }
+:root[data-su-kien="tet"] .mo-dau {
+  background: linear-gradient(160deg, #f2dcae, #fff2d6);
+  border-top: 5px solid #a91824;
+}
+:root[data-su-kien="tet"] .muc--nen { background-color: #f8e8c8; }
