@@ -597,9 +597,14 @@ body {
 
 /* Dịp lễ: bảng màu được bật bằng data-su-kien do backend trả về. */
 :root[data-su-kien="noel"] {
-  --mau-chinh: #b83e54; --mau-chinh-dam: #8e293f; --mau-phu: #d8b66c;
-  --mau-chu: #44342d; --mau-chu-nhat: #68574d; --mau-nen: #fff8f0; --mau-nen-2: #f2e6d9;
-  --mau-the: #fffdf9; --mau-vien: #e5cdbb; --bong: 0 8px 0 #e7d3c2;
+  --mau-chinh: #c9323f; --mau-chinh-dam: #98232f; --mau-phu: #d8a444;
+  --mau-chu: #4c2024; --mau-chu-nhat: #704047; --mau-nen: #fae3e1; --mau-nen-2: #efc6c4;
+  --mau-the: #fffaf7; --mau-vien: #e5b8b2; --bong: 0 8px 0 #e8c1bb;
+}
+:root[data-su-kien="noel"] body {
+  background-color: #fae3e1;
+  background-image: url("../anh/hoa-tiet-noel.svg");
+  background-size: 150px 150px;
 }
 :root[data-su-kien="tet"] {
   --mau-chinh: #bd3038; --mau-chinh-dam: #92232b; --mau-phu: #e6b94e;

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="150" height="150" viewBox="0 0 150 150" fill="none">
+  <g opacity=".34">
+    <!-- Gift box -->
+    <g transform="translate(17 18) rotate(-9 17 17)">
+      <rect x="4" y="13" width="27" height="22" rx="4" fill="#c9323f"/>
+      <rect x="2" y="10" width="31" height="7" rx="3" fill="#a92331"/>
+      <path d="M17 10v25M3 22h29" stroke="#f4cd72" stroke-width="4"/>
+      <path d="M17 10C7 10 7 2 12 2c4 0 5 5 5 8Zm0 0c10 0 10-8 5-8-4 0-5 5-5 8Z" fill="#f4cd72"/>
+    </g>
+    <!-- Candy cane -->
+    <g transform="translate(96 14) rotate(20 15 23)" stroke-linecap="round">
+      <path d="M12 44V17a11 11 0 1 1 22 0v7" stroke="#fffaf7" stroke-width="12"/>
+      <path d="M12 44V17a11 11 0 1 1 22 0v7" stroke="#c9323f" stroke-width="5" stroke-dasharray="7 10"/>
+    </g>
+    <!-- Wrapped peppermint candy -->
+    <g transform="translate(51 91) rotate(-14 22 15)">
+      <path d="m5 9-5-7 12 3m26 7 7-7-13 2M5 21l-5 7 12-3m26-7 7 7-13-2" fill="#c9323f"/>
+      <rect x="6" y="5" width="34" height="21" rx="10.5" fill="#fffaf7" stroke="#c9323f" stroke-width="3"/>
+      <path d="m17 6 8 19m4-20 8 17M8 12l5 12" stroke="#c9323f" stroke-width="4"/>
+    </g>
+    <!-- Small parcel -->
+    <g transform="translate(111 106) rotate(8 13 13)">
+      <rect x="1" y="8" width="25" height="19" rx="3" fill="#25805b"/>
+      <rect x="0" y="5" width="27" height="6" rx="2" fill="#176c4a"/>
+      <path d="M13.5 5v22M1 17h25" stroke="#f4cd72" stroke-width="3"/>
+      <path d="M13.5 5C5 5 6 0 10 0c3 0 3 3 3.5 5Zm0 0C22 5 21 0 17 0c-3 0-3 3-3.5 5Z" fill="#f4cd72"/>
+    </g>
+  </g>
+</svg>

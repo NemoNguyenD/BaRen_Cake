@@ -10,7 +10,7 @@
 
 // tu/den: "MM-DD" (dịp cố định) – hoặc amLich: ngày theo từng năm (Tết, Trung thu), truoc/sau = số ngày hiện câu
 const CAU_CHAO_MAU = [
-  { ma: "noel", ten: "🎄 Giáng sinh", tu: "12-10", den: "12-27", logo: "anh/logo-noel.jpg", trangTri: ["🎄", "❄️", "🎁", "✨"],
+  { ma: "noel", ten: "🎄 Giáng sinh", tu: "12-10", den: "12-27", logo: "anh/logo-noel.jpg", trangTri: ["🎁", "🍬", "🍭", "🎁"],
     cau: "Giáng sinh an lành – bánh ấm áp cho đêm Noel thêm ngọt ngào 🎄" },
   { ma: "tet", ten: "🧧 Tết", truoc: 15, sau: 2, logo: "anh/logo-tet.jpg", trangTri: ["🧧", "🌸", "✨", "🏮"],
     amLich: ["2027-02-06", "2028-01-26", "2029-02-13", "2030-02-03", "2031-01-23"],

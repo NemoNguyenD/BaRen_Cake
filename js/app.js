@@ -183,10 +183,10 @@ function ganSuKienWeb_(suKien) {
   else delete document.documentElement.dataset.suKien;
 
   const duongDanLogo = ma && /^anh\/logo-(?:noel|tet|valentine|trung-thu)\.jpg$/.test(String(suKien.logo || ""))
-    ? suKien.logo + "?v=20261205b"
+    ? suKien.logo + "?v=20261205c"
     : "";
   const logoLon = document.querySelector(".mo-dau__logo");
-  if (logoLon) logoLon.src = duongDanLogo || "anh/logo-lon.jpg?v=20261205b";
+  if (logoLon) logoLon.src = duongDanLogo || "anh/logo-lon.jpg?v=20261205c";
 
   const macDinh = ["🍓", "🧁", "🍬", "🌸"];
   document.querySelectorAll(".mo-dau__hinh .bay").forEach((el, i) => {
