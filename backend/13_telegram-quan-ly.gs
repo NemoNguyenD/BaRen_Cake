@@ -392,6 +392,38 @@ function xuLyMenuBam_(cq, phan) {
   if (viec === "td") { guiVao_(chatId, thread, noiDungTuDong_(), banPhimTuDong_().inline_keyboard); return traLoi(); }
   // ----- Câu chào đầu web (14_khau-hieu.gs) -----
   if (viec === "cc") { const m = manHinhKhauHieu_(); suaTin_(cq, m.chu, m.phim); return traLoi(); }
+  if (viec === "ccx") { const m = manHinhXemGiaoDienLe_(); suaTin_(cq, m.chu, m.phim); return traLoi(); }
+  if (viec === "ccs") {
+    const le = CAU_CHAO_MAU.find((m) => m.ma === a && !m.khongTuDong);
+    if (!le) return traLoi("Không tìm thấy sự kiện");
+    const logo = le.logo ? "Có logo riêng." : "Hiện dùng logo thương hiệu.";
+    suaTin_(cq, `<b>${h(le.ten)} – chọn cách áp dụng</b>\n${logo}\n\nChọn xem thử ngay hoặc chỉ tự đổi trong khoảng ngày lễ.`, [
+      [nutM_("⚡ Đổi ngay", "ccp", "ngay", le.ma), nutM_("🗓 Chờ đến dịp", "ccp", "cho", le.ma)],
+      [nutM_("↩️ Quay lại danh sách", "ccx")],
+    ]);
+    return traLoi();
+  }
+  if (viec === "ccp") {
+    const cheDoMoi = a === "ngay" || a === "cho"
+      ? `${a}|${b}`
+      : a === "mac-dinh" ? "mac-dinh" : "";
+    if ((a === "ngay" || a === "cho") && !CAU_CHAO_MAU.some((m) => m.ma === b && !m.khongTuDong)) return traLoi("Không tìm thấy sự kiện");
+    const truoc = String(docCaiDat_().suKienThuCong || "") || "Theo lịch tất cả sự kiện";
+    if (a === "auto") {
+      ghiCaiDat_("suKienThuCong", "");
+      ghiCaiDat_("khauHieuTuDong", "Có");
+    } else {
+      if (!cheDoMoi) return traLoi("Chế độ không hợp lệ");
+      ghiCaiDat_("suKienThuCong", cheDoMoi);
+      if (a === "cho") ghiCaiDat_("khauHieuTuDong", "Có");
+    }
+    xoaCacheMenu_();
+    const sau = a === "auto" ? "Theo lịch tất cả sự kiện" : cheDoMoi;
+    ghiNhatKy_(tenNguoi_(nguoi), "Chọn giao diện sự kiện", "Cài đặt", truoc, sau);
+    const m = manHinhKhauHieu_();
+    suaTin_(cq, m.chu, m.phim);
+    return traLoi(a === "ngay" ? "Đang xem thử giao diện sự kiện ngay" : a === "cho" ? "Đã đặt chờ đúng dịp lễ" : a === "auto" ? "Đã trở lại lịch tự động tất cả sự kiện" : "Đã chuyển về giao diện mặc định");
+  }
   if (viec === "ccm") {
     const mau = CAU_CHAO_MAU[Number(a)];
     if (!mau) return traLoi("Không tìm thấy câu mẫu");
@@ -408,9 +440,12 @@ function xuLyMenuBam_(cq, phan) {
     const m = manHinhKhauHieu_(); suaTin_(cq, m.chu, m.phim); return traLoi("Đã về câu mặc định");
   }
   if (viec === "cct") {
-    const bat = !docCaiDat_().khauHieuTuDong;
-    ghiCaiDat_("khauHieuTuDong", bat ? "Có" : "Không"); xoaCacheMenu_();
-    ghiNhatKy_(tenNguoi_(nguoi), "Câu chào/giao diện/logo tự đổi lễ", "Cài đặt", bat ? "Không" : "Có", bat ? "Có" : "Không");
+    const cdTruoc = docCaiDat_();
+    const bat = !cdTruoc.khauHieuTuDong;
+    ghiCaiDat_("khauHieuTuDong", bat ? "Có" : "Không");
+    ghiCaiDat_("suKienThuCong", "");
+    xoaCacheMenu_();
+    ghiNhatKy_(tenNguoi_(nguoi), "Câu chào/giao diện/logo tự đổi lễ", "Cài đặt", bat ? "Tắt" : "Bật", bat ? "Bật lịch" : "Tắt lịch; bỏ chế độ xem thử/chờ riêng");
     const m = manHinhKhauHieu_(); suaTin_(cq, m.chu, m.phim);
     return traLoi(bat ? "Đã bật tự đổi câu chào, giao diện và logo theo lễ" : "Đã tắt tự đổi câu chào, giao diện và logo theo lễ");
   }
@@ -548,8 +583,17 @@ function baoCaoThang_(luiThang) {
 function manHinhKhauHieu_() {
   const cd = docCaiDat_();
   const le = dipLeHomNay_();
+  const cheDo = String(cd.suKienThuCong || "");
+  let hienThiCheDo = "Theo lịch tất cả sự kiện";
+  if (cheDo === "mac-dinh") hienThiCheDo = "Giao diện mặc định";
+  else if (cheDo) {
+    const [kieu, ma] = cheDo.split("|");
+    const suKien = CAU_CHAO_MAU.find((m) => m.ma === ma);
+    if (suKien) hienThiCheDo = `${kieu === "ngay" ? "Xem thử ngay" : "Chờ dịp"}: ${suKien.ten}`;
+  }
   const chu = `<b>✨ Câu chào & giao diện lễ</b>\n` +
     `Đang hiện: ${cd.khauHieu ? "<i>" + h(cd.khauHieu) + "</i>" : "<i>(câu mặc định trong cau-hinh.js)</i>"}\n` +
+    `🎨 Chế độ giao diện: <b>${h(hienThiCheDo)}</b>\n` +
     `🤖 Tự đổi câu chào, giao diện & logo: <b>${cd.khauHieuTuDong ? "BẬT" : "TẮT"}</b>` +
     (cd.khauHieuTuDong && le ? ` – đang dịp ${h(le.ten)}` : "") +
     (cd.khauHieuTuDong && le && cd.khauHieuGoc ? `\n(hết dịp sẽ về: <i>${h(cd.khauHieuGoc)}</i>)` : "") +
@@ -558,9 +602,24 @@ function manHinhKhauHieu_() {
   const hang = [];
   for (let i = 0; i < mau.length; i += 2) hang.push(mau.slice(i, i + 2));
   hang.push([nutM_("✍️ Tự nhập câu", "ccn"), nutM_("↩️ Câu mặc định", "ccd")]);
+  hang.push([nutM_("🎨 Chọn sự kiện / xem thử", "ccx")]);
   hang.push([nutM_(cd.khauHieuTuDong ? "🤖 Tắt tự đổi (câu/giao diện/logo)" : "🤖 Bật tự đổi (câu/giao diện/logo)", "cct")]);
+  hang.push([nutM_("🗓 Dùng lịch tự động tất cả sự kiện", "ccp", "auto")]);
   hang.push([nutVe("caidat")]);
   return { chu, phim: hang };
+}
+
+function manHinhXemGiaoDienLe_() {
+  const ds = CAU_CHAO_MAU.filter((m) => !m.khongTuDong);
+  const nut = ds.map((m) => nutM_(m.ten, "ccs", m.ma));
+  const hang = [];
+  for (let i = 0; i < nut.length; i += 2) hang.push(nut.slice(i, i + 2));
+  hang.push([nutM_("🤖 Theo lịch tất cả sự kiện", "ccp", "auto"), nutM_("🏠 Giao diện mặc định", "ccp", "mac-dinh")]);
+  hang.push([nutM_("↩️ Quay lại", "cc")]);
+  return {
+    chu: "<b>🎨 Chọn sự kiện</b>\nChọn một dịp để xem thử ngay hoặc đặt chờ tới đúng khoảng ngày lễ.\nCác dịp chưa có ảnh riêng sẽ giữ logo thương hiệu.",
+    phim: hang,
+  };
 }
 
 function ghiCaiDat_(ma, giaTri) {

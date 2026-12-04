@@ -147,6 +147,7 @@ function khoiTao() {
       ["thongBao", "", "Câu thông báo khi tạm ngưng (vd: Tiệm nghỉ Tết đến 10/2)"],
       ["khauHieu", "", "Câu chào đầu web. Để trống = dùng câu trong cau-hinh.js"],
       ["khauHieuTuDong", "Có", "Có / Không – tự đổi câu chào, giao diện và logo theo lễ (15 ngày trước đến 2 ngày sau)"],
+      ["suKienThuCong", "", "Chế độ sự kiện: để trống = theo lịch; ngay|ma = xem thử; cho|ma = chỉ đổi khi tới dịp; mac-dinh = ép về giao diện mặc định"],
     ].forEach((dong) => caiDat.appendRow(dong));
   }
 

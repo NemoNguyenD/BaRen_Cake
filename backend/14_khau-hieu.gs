@@ -4,7 +4,7 @@
    Sheet "Cai dat":
      khauHieu        – câu chào đang dùng ("" = dùng câu trong cau-hinh.js của web)
      khauHieuTuDong  – Có / Không (trống = Có): tự đổi câu chào, giao diện và logo từ 15 ngày trước đến hết 2 ngày sau dịp
-   Sửa qua Telegram: vùng ⚙️ Cài đặt tiệm → ✨ Câu chào & giao diện lễ (chọn câu mẫu, tự nhập, bật/tắt tự đổi câu chào, giao diện và logo).
+   Sửa qua Telegram: vùng ⚙️ Cài đặt tiệm → ✨ Câu chào & giao diện lễ (chọn câu, bật/tắt lịch tự động, xem thử ngay hoặc chờ một sự kiện cụ thể).
    Sửa câu mẫu / thêm dịp: sửa danh sách CAU_CHAO_MAU bên dưới.
    ============================================================= */
 
@@ -33,17 +33,19 @@ const CAU_CHAO_MAU = [
 // Dịp lễ đang diễn ra hôm nay (giờ Việt Nam), không có → null
 function dipLeHomNay_(homNay) {
   const ngay = homNay || Utilities.formatDate(new Date(), "Asia/Ho_Chi_Minh", "yyyy-MM-dd");
+  return CAU_CHAO_MAU.find((m) => !m.khongTuDong && trongKhoangLe_(m, ngay)) || null;
+}
+
+// Kiểm tra một dịp cụ thể, dùng chung cho lịch tự động và chế độ chờ một sự kiện đã chọn.
+function trongKhoangLe_(m, ngay) {
   const md = ngay.slice(5);
   const cong = (iso, soNgay) => {
     const d = new Date(iso + "T00:00:00Z");
     d.setUTCDate(d.getUTCDate() + soNgay);
     return d.toISOString().slice(0, 10);
   };
-  return CAU_CHAO_MAU.find((m) => {
-    if (m.khongTuDong) return false;
-    if (m.amLich) return m.amLich.some((le) => ngay >= cong(le, -m.truoc) && ngay <= cong(le, m.sau));
-    return m.tu <= m.den ? md >= m.tu && md <= m.den : md >= m.tu || md <= m.den;
-  }) || null;
+  if (m.amLich) return m.amLich.some((le) => ngay >= cong(le, -m.truoc) && ngay <= cong(le, m.sau));
+  return m.tu <= m.den ? md >= m.tu && md <= m.den : md >= m.tu || md <= m.den;
 }
 
 // Tự đổi theo lễ: chưa có dòng khauHieuTuDong trong Cai dat → coi như BẬT
@@ -51,8 +53,21 @@ function tuDongDoiCauChao_(gt) {
   return gt.khauHieuTuDong === undefined || gt.khauHieuTuDong === "" ? true : laCo_(gt.khauHieuTuDong);
 }
 
-// Thông tin dịp đang áp dụng cho giao diện web; tắt tự động thì trả về null.
+// Thông tin dịp áp dụng cho giao diện web; có thể xem thử ngay hoặc chờ một dịp đã chọn.
 function suKienHienTai_(gt) {
+  const cheDo = String(gt.suKienThuCong || "").trim();
+  if (cheDo === "mac-dinh") return null;
+  if (cheDo) {
+    const [kieu, ma] = cheDo.split("|");
+    const le = CAU_CHAO_MAU.find((m) => m.ma === ma && !m.khongTuDong);
+    if (!le) return null;
+    if (kieu === "ngay") return { ma: le.ma, ten: le.ten, logo: le.logo, trangTri: le.trangTri };
+    if (kieu === "cho" && tuDongDoiCauChao_(gt)) {
+      const homNay = Utilities.formatDate(new Date(), "Asia/Ho_Chi_Minh", "yyyy-MM-dd");
+      if (trongKhoangLe_(le, homNay)) return { ma: le.ma, ten: le.ten, logo: le.logo, trangTri: le.trangTri };
+    }
+    return null;
+  }
   if (!tuDongDoiCauChao_(gt)) return null;
   const le = dipLeHomNay_();
   return le ? { ma: le.ma, ten: le.ten, logo: le.logo, trangTri: le.trangTri } : null;
@@ -61,6 +76,18 @@ function suKienHienTai_(gt) {
 // Câu chào web sẽ hiện (gt = các giá trị thô của sheet Cai dat)
 function khauHieuHienTai_(gt) {
   const coDinh = String(gt.khauHieu || "").trim();
+  const cheDo = String(gt.suKienThuCong || "").trim();
+  if (cheDo === "mac-dinh") return coDinh;
+  if (cheDo) {
+    const [kieu, ma] = cheDo.split("|");
+    const le = CAU_CHAO_MAU.find((m) => m.ma === ma && !m.khongTuDong);
+    if (le && kieu === "ngay") return le.cau;
+    if (le && kieu === "cho" && tuDongDoiCauChao_(gt)) {
+      const homNay = Utilities.formatDate(new Date(), "Asia/Ho_Chi_Minh", "yyyy-MM-dd");
+      if (trongKhoangLe_(le, homNay)) return le.cau;
+    }
+    return coDinh;
+  }
   if (tuDongDoiCauChao_(gt)) {
     const le = dipLeHomNay_();
     if (le) return le.cau;
