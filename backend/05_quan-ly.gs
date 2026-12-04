@@ -73,6 +73,7 @@ function onOpen() {
     .addItem("📲 Bật nút bấm trên Telegram", "caiNutTelegram")
     .addItem("👤 Duyệt người được bấm nút", "duyetNguoiBam")
     .addItem("👤 Xóa quyền bấm nút", "xoaQuyenBam")
+    .addItem("👤 Đổi vai trò chủ / nhân viên", "doiVaiTro")
     .addItem("📲 Kiểm tra nút bấm", "kiemTraNutTelegram")
     .addItem("📲 Tắt nút bấm trên Telegram", "tatNutTelegram")
     .addItem("⏰ Cài quét đơn mỗi ngày (12h, 19h)", "batNhacCoc")
@@ -80,12 +81,12 @@ function onOpen() {
     .addSeparator()
     .addItem("Làm mới menu trên web ngay", "lamMoiMenu")
     .addToUi();
-  try { boSungCotThieu(); } catch (e) { console.error("Bổ sung cột lỗi", e); }
+  try { boSungCotThieu_(); } catch (e) { console.error("Bổ sung cột lỗi", e); }
 }
 
 // Sheet tạo từ bản cũ thiếu cột mới (vd Cỡ 4, Giá 4...) → thêm tiêu đề vào CUỐI, không đụng dữ liệu cũ.
 // Chỉ thêm khi các cột cũ đúng thứ tự (để công thức sheet Gia von không bị lệch).
-function boSungCotThieu() {
+function boSungCotThieu_() {
   const file = SpreadsheetApp.getActiveSpreadsheet();
   [SHEET.BANH, SHEET.BAN_KEM].forEach((ten) => {
     const sheet = file.getSheetByName(ten);
@@ -106,14 +107,14 @@ function onEdit(e) {
   const sheet = e.range.getSheet();
   const ten = sheet.getName();
   if ([SHEET.CAI_DAT, SHEET.LOAI_BANH, SHEET.BANH, SHEET.BAN_KEM].includes(ten)) {
-    xoaCacheMenu();
+    xoaCacheMenu_();
     // Thêm bánh / món bán kèm mới → tự thêm dòng tương ứng vào sheet "Gia von"
-    if ([SHEET.BANH, SHEET.BAN_KEM].includes(ten)) dongBoGiaVon();
+    if ([SHEET.BANH, SHEET.BAN_KEM].includes(ten)) dongBoGiaVon_();
     return;
   }
   if (ten === SHEET.DON_HANG && e.range.getRow() > 1) {
-    const cotCoc = viTriCot("daNhanCoc");
-    const cotTrangThai = viTriCot("trangThai");
+    const cotCoc = viTriCot_("daNhanCoc");
+    const cotTrangThai = viTriCot_("trangThai");
     if (e.range.getColumn() === cotCoc && e.value === "TRUE") {
       const o = sheet.getRange(e.range.getRow(), cotTrangThai);
       if (["Mới", "Đã xác nhận"].includes(o.getValue())) o.setValue("Đã nhận cọc");
@@ -122,8 +123,9 @@ function onEdit(e) {
 }
 
 function khoiTao() {
+  chiTrongSheet_();
   const file = SpreadsheetApp.getActiveSpreadsheet();
-  boSungCotThieu();
+  boSungCotThieu_();
   Object.keys(COT_BANG).forEach((ten) => {
     const sheet = file.getSheetByName(ten) || file.insertSheet(ten);
     if (sheet.getLastRow() === 0) {
@@ -135,7 +137,7 @@ function khoiTao() {
   });
 
   // Cài đặt mặc định
-  const caiDat = laySheet(SHEET.CAI_DAT);
+  const caiDat = laySheet_(SHEET.CAI_DAT);
   if (caiDat.getLastRow() === 1) {
     [
       ["phanTramCoc", 30, "% tiền cọc trên tổng đơn. 0 = không cần cọc"],
@@ -148,9 +150,9 @@ function khoiTao() {
     ].forEach((dong) => caiDat.appendRow(dong));
   }
 
-  // Sheet đơn hàng: tô màu theo trạng thái cho CẢ CỘT (định dạng từng dòng do ghiDongDon lo)
-  const don = laySheet(SHEET.DON_HANG);
-  const cotTrangThai = don.getRange(1, viTriCot("trangThai")).getA1Notation().replace(/\d+/g, "");
+  // Sheet đơn hàng: tô màu theo trạng thái cho CẢ CỘT (định dạng từng dòng do ghiDongDon_ lo)
+  const don = laySheet_(SHEET.DON_HANG);
+  const cotTrangThai = don.getRange(1, viTriCot_("trangThai")).getA1Notation().replace(/\d+/g, "");
   const caCot = don.getRange(`${cotTrangThai}2:${cotTrangThai}`);
   const mau = { "Mới": "#fff3c4", "Đã nhận cọc": "#d8f3e4", "Đang làm": "#dbe8ff", "Đã giao": "#e8e8e8", "Đã hủy": "#f9d6d5" };
   don.setConditionalFormatRules(Object.keys(mau).map((tt) =>
@@ -161,16 +163,17 @@ function khoiTao() {
   const macDinh = file.getSheetByName("Trang tính1") || file.getSheetByName("Sheet1");
   if (macDinh && macDinh.getLastRow() === 0 && file.getSheets().length > 1) file.deleteSheet(macDinh);
 
-  khoiTaoLoiNhuan();
-  xoaCacheMenu();
-  thongBaoChoChu("Đã khởi tạo xong. Tiếp theo: chọn \"2. Nạp menu mẫu\" hoặc tự nhập bánh vào sheet Banh.");
+  khoiTaoLoiNhuan_();
+  xoaCacheMenu_();
+  thongBaoChoChu_("Đã khởi tạo xong. Tiếp theo: chọn \"2. Nạp menu mẫu\" hoặc tự nhập bánh vào sheet Banh.");
 }
 
 function napMenuMau() {
-  const loai = laySheet(SHEET.LOAI_BANH);
-  const banh = laySheet(SHEET.BANH);
-  const kem = laySheet(SHEET.BAN_KEM);
-  if (banh.getLastRow() > 1 && !hoiChu("Sheet Banh đã có dữ liệu. Vẫn thêm menu mẫu?")) return;
+  chiTrongSheet_();
+  const loai = laySheet_(SHEET.LOAI_BANH);
+  const banh = laySheet_(SHEET.BANH);
+  const kem = laySheet_(SHEET.BAN_KEM);
+  if (banh.getLastRow() > 1 && !hoiChu_("Sheet Banh đã có dữ liệu. Vẫn thêm menu mẫu?")) return;
 
   [
     ["banh-kem", "Bánh kem sinh nhật", "🎂", 1],
@@ -201,13 +204,14 @@ function napMenuMau() {
     ["thiep", "Thiệp viết tay", 20000, "Ghi lời chúc ở phần ghi chú", "💌", "", "Có"],
   ].forEach((d) => kem.appendRow(d));
 
-  napNguyenLieuMau();
-  dongBoGiaVon();
-  xoaCacheMenu();
-  thongBaoChoChu("Đã nạp menu mẫu (kèm vài nguyên liệu + công thức mẫu cho Bánh kem Dâu tây cỡ 1). Sửa trực tiếp các sheet Loai banh / Banh / Ban kem để thành menu thật.");
+  napNguyenLieuMau_();
+  dongBoGiaVon_();
+  xoaCacheMenu_();
+  thongBaoChoChu_("Đã nạp menu mẫu (kèm vài nguyên liệu + công thức mẫu cho Bánh kem Dâu tây cỡ 1). Sửa trực tiếp các sheet Loai banh / Banh / Ban kem để thành menu thật.");
 }
 
 function lamMoiMenu() {
-  xoaCacheMenu();
-  thongBaoChoChu("Đã làm mới. Web sẽ hiện menu mới khi khách tải lại trang.");
+  chiTrongSheet_();
+  xoaCacheMenu_();
+  thongBaoChoChu_("Đã làm mới. Web sẽ hiện menu mới khi khách tải lại trang.");
 }

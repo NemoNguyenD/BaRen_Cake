@@ -713,6 +713,11 @@ function noiDungDonDangChu(don) {
 //     └─ Thất bại   → GIỮ giỏ + thông tin, không hiện QR → cho "Gửi lại" hoặc gửi qua Zalo
 // Đơn gửi thất bại được nhớ lại để khi gửi lại vẫn dùng ĐÚNG mã đơn cũ (không sinh đơn trùng).
 let donChoGuiLai = null; // { dauVet, maDon }
+// Mã lần gửi: bấm gửi lại CÙNG đơn (mạng chập chờn) → backend nhận ra, không tạo đơn trùng
+let maGuiDon = null, dauVetMaGui = null;
+function taoMaGui() {
+  return window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+}
 
 async function xuLyDatBanh(e) {
   e.preventDefault();
@@ -770,9 +775,11 @@ async function xuLyDatBanh(e) {
   let don = null;
   let kq;
   if (coBackend()) {
+    if (dauVetMaGui !== dauVet) { maGuiDon = taoMaGui(); dauVetMaGui = dauVet; }
     kq = await guiDonDatBanh({
       ...khach,
       website: du.website,
+      maGui: maGuiDon,
       gioHang: gioHang.map((m) => ({ loai: m.loaiMon, id: m.id, viTriCo: m.viTriCo, viTriPL: m.viTriPL, soLuong: m.soLuong })),
     });
     if (kq.ok) don = { ...khach, ...thongTinHoaDon, ...kq, daLuu: true };
@@ -817,6 +824,7 @@ async function xuLyDatBanh(e) {
 
   // 4b. Thành công: xác nhận + QR, xóa giỏ, nhớ đơn để khách xem lại
   donChoGuiLai = null;
+  maGuiDon = null; dauVetMaGui = null;
   luuDonVuaDat(don);
   // Báo Telegram cho Ren (khi dùng Google Sheet thì backend tự báo, không gửi trùng)
   if (!coBackend() && don.daLuu) baoDonTelegram(don);

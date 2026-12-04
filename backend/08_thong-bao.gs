@@ -12,8 +12,8 @@
 
 const KHOA_TELEGRAM = { token: "TELEGRAM_TOKEN", chatId: "TELEGRAM_CHAT_ID", chatIdLoi: "TELEGRAM_CHAT_ID_LOI" };
 
-// Gọi từ taoDon sau khi lưu đơn. Lỗi gửi thông báo không làm hỏng đơn.
-function baoDonMoi(don) {
+// Gọi từ taoDon_ sau khi lưu đơn. Lỗi gửi thông báo không làm hỏng đơn.
+function baoDonMoi_(don) {
   try {
     if (EMAIL_BAO_DON) {
       const noiDung = COT_DON_HANG.map(([truong, ten]) => `${ten}: ${don[truong]}`).join("\n");
@@ -22,16 +22,31 @@ function baoDonMoi(don) {
   } catch (err) {
     console.error("Gửi email lỗi", err);
   }
+  let coTelegram = false, daBao = false;
   try {
+    coTelegram = Boolean(PropertiesService.getScriptProperties().getProperty(KHOA_TELEGRAM.token));
     // Có bật nút bấm (11_telegram-nut.gs) thì gắn 4 nút đổi trạng thái dưới tin
-    guiTelegram(noiDungTelegram(don), undefined, nutBamDangBat() ? banPhimDon(don.maDon, "day-du") : undefined, "don");
+    daBao = guiTelegram_(noiDungTelegram_(don), undefined, nutBamDangBat_() ? banPhimDon_(don.maDon, "day-du") : undefined, "don");
   } catch (err) {
     console.error("Gửi Telegram lỗi", err);
   }
+  // Đã cài Telegram mà gửi không được (bot bị xóa khỏi nhóm, token đổi…) → email dự phòng cho chủ tiệm, không để mất đơn
+  if (coTelegram && !daBao && !EMAIL_BAO_DON) {
+    try {
+      const emailChu = Session.getEffectiveUser().getEmail();
+      if (emailChu) {
+        MailApp.sendEmail(emailChu, `⚠️ Telegram không nhận tin – Đơn mới ${don.maDon} – ${don.hoTen}`,
+          "Bot Telegram gửi tin thất bại (bot bị xóa khỏi nhóm / token đổi / Telegram lỗi?). Kiểm tra: 🎂 Tiệm bánh → 🔔 Gửi tin thử Telegram.\n\n" +
+          COT_DON_HANG.map(([truong, ten]) => `${ten}: ${don[truong]}`).join("\n"));
+      }
+    } catch (err) {
+      console.error("Gửi email dự phòng lỗi", err);
+    }
+  }
 }
 
-function noiDungTelegram(don) {
-  const h = maHoaHtml;
+function noiDungTelegram_(don) {
+  const h = maHoaHtml_;
   const tien = (so) => Number(so || 0).toLocaleString("vi-VN") + "đ";
   return [
     `🎂 <b>ĐƠN MỚI ${h(don.maDon)}</b>`,
@@ -52,12 +67,12 @@ function noiDungTelegram(don) {
 // chatIdRieng: gửi tới chat khác (vd chat riêng nhận báo lỗi); bỏ trống = nhóm báo đơn.
 // banPhim: nút bấm dưới tin (inline_keyboard), không bắt buộc.
 // vung: gửi vào đúng chủ đề (topic) của nhóm, vd "don" – xem 13_telegram-quan-ly.gs
-function guiTelegram(noiDung, chatIdRieng, banPhim, vung) {
+function guiTelegram_(noiDung, chatIdRieng, banPhim, vung) {
   const kho = PropertiesService.getScriptProperties();
   const token = kho.getProperty(KHOA_TELEGRAM.token);
   const chatId = chatIdRieng || kho.getProperty(KHOA_TELEGRAM.chatId);
   if (!token || !chatId) return false;
-  const thread = !chatIdRieng && vung ? threadCuaVung(vung) : undefined;
+  const thread = !chatIdRieng && vung ? threadCuaVung_(vung) : undefined;
 
   const phanHoi = UrlFetchApp.fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
     method: "post",
@@ -72,7 +87,15 @@ function guiTelegram(noiDung, chatIdRieng, banPhim, vung) {
   const maMoi = kq.parameters && kq.parameters.migrate_to_chat_id;
   if (!kq.ok && maMoi && !chatIdRieng) {
     kho.setProperty(KHOA_TELEGRAM.chatId, String(maMoi));
-    return guiTelegram(noiDung, undefined, banPhim, vung);
+    return guiTelegram_(noiDung, undefined, banPhim, vung);
+  }
+  // Chủ đề (topic) đã bị xóa → gỡ chủ đề cũ, gửi vào phần chung của nhóm để không mất tin
+  if (!kq.ok && thread && /thread|topic/i.test(kq.description || "")) {
+    const ds = dsVung_();
+    delete ds[vung];
+    ghiDs_(KHOA_VUNG, ds);
+    return guiTelegram_(noiDung + `\n\n⚠️ Chủ đề ${maHoaHtml_(VUNG[vung] || vung)} không còn – tin chuyển về phần chung. Chủ tiệm gõ /taovung để tạo lại.`,
+      undefined, banPhim, undefined);
   }
   if (!kq.ok) console.error("Telegram từ chối:", kq.description);
   return Boolean(kq.ok);
@@ -81,6 +104,7 @@ function guiTelegram(noiDung, chatIdRieng, banPhim, vung) {
 /* ---------- Trình cài đặt (menu 🔔) ---------- */
 
 function caiTelegram() {
+  chiTrongSheet_();
   const ui = SpreadsheetApp.getUi();
   const kho = PropertiesService.getScriptProperties();
 
@@ -97,7 +121,8 @@ function caiTelegram() {
   }
 
   // Đang bật nút bấm (webhook) thì Telegram không cho đọc tin nhắn qua getUpdates → tạm gỡ, cài xong đặt lại
-  goiTelegram("deleteWebhook", {}, token);
+  goiTelegram_("deleteWebhook", {}, token);
+  const datLaiNeuHuy = () => { if (kho.getProperty(KHOA_NUT.biMat)) datWebhook_(); }; // bỏ ngang → nối lại bot cũ
 
   // Bước 2: lấy chat ID từ tin nhắn bạn vừa gửi cho bot
   const b2 = ui.alert(
@@ -105,19 +130,27 @@ function caiTelegram() {
     "Báo vào NHÓM: thêm bot vào nhóm, rồi trong nhóm gửi /start@username_cua_bot\n" +
       "Báo vào chat riêng: mở bot, bấm Start.\n\nGửi xong bấm OK.",
     ui.ButtonSet.OK_CANCEL);
-  if (b2 !== ui.Button.OK) return;
+  if (b2 !== ui.Button.OK) { datLaiNeuHuy(); return; }
 
-  const chat = timChatMoiNhat(token);
+  const chat = timChatMoiNhat_(token);
   if (!chat) {
+    datLaiNeuHuy();
     ui.alert("Chưa thấy tin nhắn nào gửi tới bot. Hãy gửi /start cho bot rồi chạy lại mục này.");
     return;
   }
+  const ten = chat.title || [chat.first_name, chat.last_name].filter(Boolean).join(" ");
+  // Xác nhận đúng nhóm trước khi lưu (tránh nối nhầm nhóm khác vừa nhắn bot → lộ đơn khách)
+  const dongY = ui.alert("🔔 Xác nhận nơi nhận đơn",
+    `Báo đơn vào: "${ten}" (${chat.type === "private" ? "chat riêng" : "nhóm"}, mã ${chat.id})?\n\n` +
+      "Không đúng nhóm của tiệm → bấm No, gửi lại /start trong đúng nhóm rồi chạy lại mục này.",
+    ui.ButtonSet.YES_NO);
+  if (dongY !== ui.Button.YES) { datLaiNeuHuy(); return; }
 
   kho.setProperty(KHOA_TELEGRAM.token, token);
   kho.setProperty(KHOA_TELEGRAM.chatId, String(chat.id));
-  if (kho.getProperty(KHOA_NUT.biMat)) datWebhook(token);
-  const ten = chat.title || [chat.first_name, chat.last_name].filter(Boolean).join(" ");
-  const daGui = guiTelegram(`✅ Đã kết nối! Đơn mới của tiệm sẽ báo vào đây (${maHoaHtml(ten)}).`);
+  if (kho.getProperty(KHOA_NUT.biMat)) datWebhook_(token);
+  ghiNhatKy_("Chủ (Sheet)", "Cài báo đơn Telegram", ten, "", String(chat.id));
+  const daGui = guiTelegram_(`✅ Đã kết nối! Đơn mới của tiệm sẽ báo vào đây (${maHoaHtml_(ten)}).`);
   ui.alert(daGui
     ? `Xong! Đã gửi tin thử tới "${ten}". Từ giờ có đơn mới sẽ báo qua Telegram.`
     : "Đã lưu nhưng gửi tin thử thất bại. Kiểm tra lại token hoặc bot đã bị chặn chưa.");
@@ -125,7 +158,7 @@ function caiTelegram() {
 
 // Đọc các tin nhắn gần đây bot nhận được.
 // Ưu tiên NHÓM / KÊNH mới nhất (để không bị nhầm sang chat riêng); không có nhóm thì lấy chat riêng mới nhất.
-function timChatMoiNhat(token) {
+function timChatMoiNhat_(token) {
   const phanHoi = UrlFetchApp.fetch(`https://api.telegram.org/bot${token}/getUpdates`, { muteHttpExceptions: true });
   const kq = JSON.parse(phanHoi.getContentText() || "{}");
   if (!kq.ok || !kq.result || kq.result.length === 0) return null;
@@ -142,7 +175,7 @@ function timChatMoiNhat(token) {
 
 /* ---------- Báo lỗi hệ thống ---------- */
 // Gọi khi backend gặp lỗi bất ngờ. Không bao giờ ném lỗi ra ngoài.
-function baoLoiHeThong(err) {
+function baoLoiHeThong_(err) {
   try {
     if (!BAO_LOI.batBaoLoi) return;
     const thongDiep = String((err && err.message) || err).slice(0, 300);
@@ -151,12 +184,18 @@ function baoLoiHeThong(err) {
     const khoa = "baoLoi_" + Utilities.base64Encode(thongDiep).slice(0, 200);
     if (cache.get(khoa)) return;
     cache.put(khoa, "1", BAO_LOI.phut * 60);
+    // Giới hạn tổng số tin báo lỗi mỗi giờ (lỗi khác nhau liên tục cũng không làm ngập nhóm)
+    const khoaGio = "baoLoiGio_" + Utilities.formatDate(new Date(), "Asia/Ho_Chi_Minh", "yyyyMMddHH");
+    const soTin = Number(cache.get(khoaGio) || 0);
+    if (soTin >= BAO_LOI.toiDaMoiGio) return;
+    cache.put(khoaGio, String(soTin + 1), 3700);
+    const ghiChuGioiHan = soTin + 1 === BAO_LOI.toiDaMoiGio ? `\n🔇 Đã ${BAO_LOI.toiDaMoiGio} tin lỗi trong giờ này – tạm ngưng báo đến hết giờ.` : "";
 
     const luc = Utilities.formatDate(new Date(), "Asia/Ho_Chi_Minh", "dd/MM/yyyy HH:mm");
     const chatLoi = PropertiesService.getScriptProperties().getProperty(KHOA_TELEGRAM.chatIdLoi);
-    guiTelegram(
-      `⚠️ <b>LỖI HỆ THỐNG WEB BaRen</b>\n🕒 ${luc}\n❗ ${maHoaHtml(thongDiep)}\n` +
-      `👉 Khách có thể không đặt được bánh. Xem chi tiết: Apps Script → Lần thực thi.`,
+    guiTelegram_(
+      `⚠️ <b>LỖI HỆ THỐNG WEB BaRen</b>\n🕒 ${luc}\n❗ ${maHoaHtml_(thongDiep)}\n` +
+      `👉 Khách có thể không đặt được bánh. Xem chi tiết: Apps Script → Lần thực thi.` + ghiChuGioiHan,
       chatLoi || undefined);
   } catch (e) {
     console.error("Báo lỗi hệ thống thất bại", e);
@@ -164,24 +203,27 @@ function baoLoiHeThong(err) {
 }
 
 function thuBaoLoi() {
+  chiTrongSheet_();
   CacheService.getScriptCache().remove("baoLoi_" + Utilities.base64Encode("Thử báo lỗi hệ thống").slice(0, 200));
-  baoLoiHeThong(new Error("Thử báo lỗi hệ thống"));
-  thongBaoChoChu("Đã gửi tin thử báo lỗi (nếu đã cài Telegram).");
+  baoLoiHeThong_(new Error("Thử báo lỗi hệ thống"));
+  thongBaoChoChu_("Đã gửi tin thử báo lỗi (nếu đã cài Telegram).");
 }
 
 function thuTelegram() {
-  const daGui = guiTelegram("🔔 Tin thử từ Tiệm bánh – kết nối Telegram vẫn hoạt động.");
-  thongBaoChoChu(daGui ? "Đã gửi tin thử qua Telegram." : "Chưa cài Telegram hoặc gửi thất bại.");
+  chiTrongSheet_();
+  const daGui = guiTelegram_("🔔 Tin thử từ Tiệm bánh – kết nối Telegram vẫn hoạt động.");
+  thongBaoChoChu_(daGui ? "Đã gửi tin thử qua Telegram." : "Chưa cài Telegram hoặc gửi thất bại.");
 }
 
 function tatTelegram() {
+  chiTrongSheet_();
   const kho = PropertiesService.getScriptProperties();
   kho.deleteProperty(KHOA_TELEGRAM.token);
   kho.deleteProperty(KHOA_TELEGRAM.chatId);
-  thongBaoChoChu("Đã tắt báo đơn qua Telegram.");
+  thongBaoChoChu_("Đã tắt báo đơn qua Telegram.");
 }
 
 // Telegram dùng HTML đơn giản: phải đổi < > & để chữ khách nhập không làm hỏng tin nhắn
-function maHoaHtml(chu) {
+function maHoaHtml_(chu) {
   return String(chu ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }

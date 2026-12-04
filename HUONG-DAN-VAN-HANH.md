@@ -107,7 +107,7 @@ Tên tiệm, số điện thoại, Zalo, địa chỉ, giờ mở cửa, **tài 
 | Thử bot còn chạy | 🎂 → 🔔 Gửi tin thử Telegram |
 | Đổi nhóm nhận tin | Thêm bot vào nhóm mới → gửi `/start@BaRenCake_bot` trong nhóm → 🎂 → 🔔 Cài báo đơn qua Telegram |
 | Tắt báo | 🎂 → 🔕 Tắt báo đơn Telegram |
-| Lỗi hệ thống | Tự báo "⚠️ LỖI HỆ THỐNG WEB BaRen" (tối đa 1 tin / 10 phút mỗi lỗi) → mở Apps Script → **Lần thực thi** xem chi tiết, hoặc gửi ảnh cho người phụ trách |
+| Lỗi hệ thống | Tự báo "⚠️ LỖI HỆ THỐNG WEB BaRen" (tối đa 1 tin / 10 phút mỗi lỗi, tổng tối đa 10 tin / giờ) → mở Apps Script → **Lần thực thi** xem chi tiết, hoặc gửi ảnh cho người phụ trách |
 
 ### Nút bấm đổi trạng thái ngay trên Telegram
 Tin đơn mới có nút **💰 Đã nhận cọc · 👨‍🍳 Đang làm · 📦 Đã giao · ❌ Hủy** → bấm là Sheet cập nhật, tin trong nhóm hiện trạng thái + ai bấm, lúc nào (cũng ghi vào cột *Ghi chú của tiệm*).
@@ -117,11 +117,19 @@ Tin đơn mới có nút **💰 Đã nhận cọc · 👨‍🍳 Đang làm · �
 | `/homnay` | Đơn nhận bánh hôm nay |
 | `/chuacoc` | Đơn chưa nhận cọc |
 | `/don DB261205-003` | Xem 1 đơn + nút đổi trạng thái (dùng cho đơn cũ) |
-| `/tudong` | Bật/tắt nhắc cọc & tự hủy đơn |
-| `/xinquyen` | Xin quyền bấm nút |
+| `/tudong` | Bật/tắt nhắc cọc & tự hủy đơn (chủ) |
+| `/trangthai` | Tình trạng bot, lịch quét, ai có quyền (chủ) |
+| `/xinquyen` | Xin quyền bấm nút (chỉ trong nhóm của tiệm) |
 
 - Bật lần đầu: 🎂 → **📲 Bật nút bấm trên Telegram** → dán link Web App của **chính Sheet đó** (`linkBackend` trong `cau-hinh.js` cho Sheet chính).
-- Cấp quyền: người cần quyền gõ `/xinquyen` trong nhóm → 🎂 → **👤 Duyệt người được bấm nút**. Nghỉ việc → **👤 Xóa quyền bấm nút**.
+- Cấp quyền: người cần quyền gõ `/xinquyen` trong nhóm → 🎂 → **👤 Duyệt người được bấm nút** (gõ số = **nhân viên**, số + `c` = **chủ**, vd `1c,2`). Đổi chủ ↔ nhân viên: **👤 Đổi vai trò chủ / nhân viên**. Nghỉ việc → **👤 Xóa quyền bấm nút**.
+  - **Nhân viên**: xem đơn, đổi trạng thái đơn đang làm, tìm đơn. **Chủ**: thêm sửa giá / menu bánh, báo cáo lãi lỗ, cài đặt tiệm, `/tudong`, mở lại đơn đã giao / đã hủy.
+  - Người được duyệt từ trước bản 04/12 được coi là **chủ** → nên vào 👤 Đổi vai trò để chỉnh lại.
+- Bot chỉ nhận lệnh trong **nhóm của tiệm** (nhóm đã cài ở 🔔) hoặc chat riêng với bot; thêm bot vào nhóm khác sẽ không dùng được.
+- Nhập liệu (sửa giá, mô tả…): phải **trả lời (reply) đúng tin bot hỏi**; reply tin người khác không bị tính. Giá mới lệch > 50% so với giá cũ → bot hỏi lại ✅ Lưu / ↩️ Bỏ.
+- Mọi thay đổi qua Telegram (giá, cài đặt, trạng thái đơn, quyền) ghi vào tab **Nhat ky** (ai, lúc nào, cũ → mới).
+- Chủ đề 🧾 Đơn hàng bị xóa → tin đơn tự chuyển về phần chung của nhóm + nhắc gõ `/taovung`. Bot bị xóa khỏi nhóm / gửi Telegram lỗi → đơn mới gửi **email dự phòng** tới Gmail chủ Sheet.
+- Sau khi cập nhật bản 04/12: các nút menu cũ (danh sách bánh, phụ kiện, nguyên liệu) bấm sẽ báo "không còn thấy món" → gõ `/menu` mở lại.
 - Không chạy: 🎂 → **📲 Kiểm tra nút bấm** (xem lỗi gần nhất).
 - **1 bot chỉ nối với 1 Sheet.** Bật ở Sheet test để thử xong → nhớ bật lại ở Sheet chính. Nút của Sheet này bấm ở Sheet kia sẽ bị từ chối (không đổi nhầm đơn).
 - Đổi mã bot / cài lại Telegram bằng menu 🔔 → nút bấm tự nối lại.
@@ -169,10 +177,11 @@ Mọi thay đổi ghi thẳng vào Sheet, web cập nhật ngay; tin xác nhận
    Xóa nhầm → Tệp → **Nhật ký phiên bản** → khôi phục bản cũ.
 2. **Chia sẻ Sheet**: chỉ người cần thiết, quyền **Người chỉnh sửa** cho người tin cậy. **Không** bật "Bất kỳ ai có đường liên kết".
 3. Sheet chứa **tên + số điện thoại + địa chỉ khách** → không chụp màn hình gửi nhóm công khai, không gửi kết quả `getUpdates` của Telegram cho người khác.
-4. Menu **🧪 Nạp / Xóa data mẫu (test)** chỉ dùng trên **Sheet test**. Lỡ chạy trên Sheet chính → bấm 🧪 Xóa data mẫu (chỉ xóa món có mã `test-…`).
+4. Menu **🧪 Nạp / Xóa data mẫu (test)** chỉ dùng trên **Sheet test**. Các mục menu 🎂 chỉ chạy khi bấm trong Sheet (bị chặn nếu gọi từ ngoài). Lỡ chạy trên Sheet chính → bấm 🧪 Xóa data mẫu (chỉ xóa món có mã `test-…`).
 5. Không sửa tên các tab (`Banh`, `Ban kem`, `Don hang`…) – web tìm tab theo tên.
 6. Repo GitHub để **công khai** (điều kiện của GitHub Pages miễn phí) → **không bao giờ** đưa mật khẩu, token, file khách hàng vào repo. Số tài khoản ngân hàng trong `cau-hinh.js` là công khai có chủ đích (để tạo mã QR).
 7. Tài khoản Google sở hữu Sheet và GitHub: bật **xác minh 2 bước**.
+8. Tra cứu đơn trên web: 1 mã đơn nhập sai 4 số cuối SĐT quá 5 lần → khóa 30 phút (chống dò). Khách đặt ngày nhận xa nhất 90 ngày (`NGAY_NHAN_XA_NHAT` trong `00_cau-hinh.gs`).
 
 ---
 

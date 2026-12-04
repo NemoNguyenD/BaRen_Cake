@@ -31,7 +31,7 @@ const CAU_CHAO_MAU = [
 ];
 
 // Dịp lễ đang diễn ra hôm nay (giờ Việt Nam), không có → null
-function dipLeHomNay(homNay) {
+function dipLeHomNay_(homNay) {
   const ngay = homNay || Utilities.formatDate(new Date(), "Asia/Ho_Chi_Minh", "yyyy-MM-dd");
   const md = ngay.slice(5);
   const cong = (iso, soNgay) => {
@@ -47,15 +47,15 @@ function dipLeHomNay(homNay) {
 }
 
 // Tự đổi theo lễ: chưa có dòng khauHieuTuDong trong Cai dat → coi như BẬT
-function tuDongDoiCauChao(gt) {
-  return gt.khauHieuTuDong === undefined || gt.khauHieuTuDong === "" ? true : laCo(gt.khauHieuTuDong);
+function tuDongDoiCauChao_(gt) {
+  return gt.khauHieuTuDong === undefined || gt.khauHieuTuDong === "" ? true : laCo_(gt.khauHieuTuDong);
 }
 
 // Câu chào web sẽ hiện (gt = các giá trị thô của sheet Cai dat)
-function khauHieuHienTai(gt) {
+function khauHieuHienTai_(gt) {
   const coDinh = String(gt.khauHieu || "").trim();
-  if (tuDongDoiCauChao(gt)) {
-    const le = dipLeHomNay();
+  if (tuDongDoiCauChao_(gt)) {
+    const le = dipLeHomNay_();
     if (le) return le.cau;
   }
   return coDinh;

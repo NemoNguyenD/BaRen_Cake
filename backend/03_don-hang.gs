@@ -6,39 +6,48 @@
    → khách không thể sửa giá trên trình duyệt.
    ============================================================= */
 
-function taoDon(duLieu) {
+function taoDon_(duLieu) {
   // 1. Ô bẫy chống bot: người thật không thấy ô này nên để trống
   if (duLieu.website) return loi("Yêu cầu không hợp lệ");
 
-  const menu = layMenu();
+  // Chống tạo đơn trùng khi khách bấm gửi lại / mạng chập chờn: web gửi kèm mã lần gửi (maGui),
+  // cùng maGui trong 6 giờ → trả lại đúng kết quả lần trước, không tạo đơn mới
+  const cache = CacheService.getScriptCache();
+  const maGui = /^[\w-]{8,64}$/.test(String(duLieu.maGui || "")) ? "gui_" + String(duLieu.maGui) : "";
+  const daGui = maGui && cache.get(maGui);
+  if (daGui) return JSON.parse(daGui);
+
+  const menu = layMenu_();
   if (!menu.caiDat.nhanDon) return loi(menu.caiDat.thongBao || "Ren đang tạm ngưng nhận đơn online, vui lòng gọi điện.");
 
   // 2. Kiểm tra thông tin khách
-  const khach = lamSachKhach(duLieu);
-  const loiKhach = kiemTraKhach(khach, menu.caiDat);
+  const khach = lamSachKhach_(duLieu);
+  const loiKhach = kiemTraKhach_(khach, menu.caiDat);
   if (loiKhach) return loi(loiKhach);
 
   // 3. Tính lại giá từ menu trong Sheet
-  const tinh = tinhGioHang(duLieu.gioHang, menu);
+  const tinh = tinhGioHang_(duLieu.gioHang, menu);
   if (tinh.loi) return loi(tinh.loi);
 
   // 4. Chống spam (chỉ đếm đơn hợp lệ)
-  if (!choPhepDatTiep(khach.soDienThoai)) return loi("Bạn vừa đặt nhiều đơn, vui lòng thử lại sau ít phút hoặc gọi Ren.");
-  if (!duoiGioiHanTong()) return loi("Ren đang nhận quá nhiều đơn cùng lúc, vui lòng thử lại sau 1 phút.");
+  if (!choPhepDatTiep_(khach.soDienThoai)) return loi("Bạn vừa đặt nhiều đơn, vui lòng thử lại sau ít phút hoặc gọi Ren.");
+  if (!duoiGioiHanTong_()) return loi("Ren đang nhận quá nhiều đơn cùng lúc, vui lòng thử lại sau 1 phút.");
 
   const phiGiao = khach.hinhThuc === "Giao tận nơi" ? menu.caiDat.phiGiaoHang : 0;
   const phanTramCoc = menu.caiDat.phanTramCoc;
   // Cọc CHỈ tính trên tiền bánh; phụ kiện (hoa, quà) và phí giao không tính vào cọc
-  const tienCoc = lamTronNghin((tinh.tienBanh * phanTramCoc) / 100);
-  const von = tinhGiaVonDon(duLieu.gioHang, menu); // chỉ lưu trong Sheet, không trả về web
+  const tienCoc = lamTronNghin_((tinh.tienBanh * phanTramCoc) / 100);
+  const von = tinhGiaVonDon_(duLieu.gioHang, menu); // chỉ lưu trong Sheet, không trả về web
 
   // 5. Lưu đơn (khóa để 2 khách đặt cùng lúc không bị trùng mã)
   const khoa = LockService.getScriptLock();
   khoa.waitLock(15000);
-  let don;
+  let don, ketQua;
   try {
+    const daGuiTrongKhoa = maGui && cache.get(maGui);   // 2 lần gửi cùng lúc: lần sau chờ khóa rồi lấy kết quả lần trước
+    if (daGuiTrongKhoa) return JSON.parse(daGuiTrongKhoa);
     don = {
-      maDon: taoMaDon(),
+      maDon: taoMaDon_(),
       thoiGianDat: Utilities.formatDate(new Date(), "Asia/Ho_Chi_Minh", "dd/MM/yyyy HH:mm"),
       ...khach,
       monHang: tinh.moTa,
@@ -58,32 +67,34 @@ function taoDon(duLieu) {
       ].filter(Boolean).join(" · "),
       thang: khach.ngayNhan.slice(0, 7),
     };
-    ghiDongDon(don);
+    ghiDongDon_(don);
+    ketQua = { ok: true, maDon: don.maDon, monHang: don.monHang, tamTinh: don.tamTinh, tienBanh: don.tienBanh, tienKem: don.tienKem, phiGiao, phanTramCoc, tienCoc };
+    if (maGui) cache.put(maGui, JSON.stringify(ketQua), 21600);
   } finally {
     khoa.releaseLock();
   }
 
   // 6. Báo đơn mới qua email / Telegram (lỗi gửi không làm hỏng đơn) – xem 08_thong-bao.gs
-  baoDonMoi(don);
+  baoDonMoi_(don);
 
-  return { ok: true, maDon: don.maDon, monHang: don.monHang, tamTinh: don.tamTinh, tienBanh: don.tienBanh, tienKem: don.tienKem, phiGiao, phanTramCoc, tienCoc };
+  return ketQua;
 }
 
 // Số di động Việt Nam (giống web): bỏ khoảng trắng/chấm/gạch/ngoặc, đổi +84/84 → 0; 10 số, đầu 03x/05x/07x/08x/09x.
 const SDT_HOP_LE = /^0(3[2-9]|5[25689]|7[06-9]|8[1-9]|9\d)\d{7}$/;
-function chuanHoaSdt(so) {
+function chuanHoaSdt_(so) {
   let s = String(so || "").replace(/[\s.\-()]/g, "").slice(0, 20);
   if (/^\+?84\d{9}$/.test(s)) s = "0" + s.replace(/^\+?84/, "");
   return s.slice(0, 15);
 }
 
-function lamSachKhach(d) {
+function lamSachKhach_(d) {
   const ngan = (s) => String(s || "").trim().slice(0, DO_DAI_TOI_DA.ngan);
   const dai = (s) => String(s || "").trim().slice(0, DO_DAI_TOI_DA.dai);
   const hinhThuc = d.hinhThuc === "Giao tận nơi" ? "Giao tận nơi" : "Lấy ở nhà Ren";
   return {
     hoTen: ngan(d.hoTen),
-    soDienThoai: chuanHoaSdt(d.soDienThoai),
+    soDienThoai: chuanHoaSdt_(d.soDienThoai),
     ngayNhan: ngan(d.ngayNhan),
     gioNhan: ngan(d.gioNhan),
     hinhThuc,
@@ -93,20 +104,29 @@ function lamSachKhach(d) {
   };
 }
 
-function kiemTraKhach(k, caiDat) {
+function kiemTraKhach_(k, caiDat) {
   if (!k.hoTen) return "Vui lòng nhập họ tên.";
   if (!SDT_HOP_LE.test(k.soDienThoai)) return "Số điện thoại chưa đúng – cần số di động Việt Nam 10 số, VD: 0912345678.";
   if (!/^\d{4}-\d{2}-\d{2}$/.test(k.ngayNhan)) return "Ngày nhận chưa đúng.";
   if (!/^\d{2}:\d{2}$/.test(k.gioNhan)) return "Giờ nhận chưa đúng.";
+  // Ngày có thật (không nhận 2026-02-31) và giờ trong 00:00–23:59
+  const [nam, thang, ngay] = k.ngayNhan.split("-").map(Number);
+  const ngayThat = new Date(Date.UTC(nam, thang - 1, ngay));
+  if (ngayThat.getUTCMonth() !== thang - 1 || ngayThat.getUTCDate() !== ngay) return "Ngày nhận chưa đúng.";
+  const [gio, phut] = k.gioNhan.split(":").map(Number);
+  if (gio > 23 || phut > 59) return "Giờ nhận chưa đúng.";
   const ngaySomNhat = Utilities.formatDate(
     new Date(Date.now() + caiDat.soNgayDatTruoc * 86400000), "Asia/Ho_Chi_Minh", "yyyy-MM-dd");
   if (k.ngayNhan < ngaySomNhat) return `Vui lòng đặt trước ít nhất ${caiDat.soNgayDatTruoc} ngày.`;
+  const ngayXaNhat = Utilities.formatDate(
+    new Date(Date.now() + NGAY_NHAN_XA_NHAT * 86400000), "Asia/Ho_Chi_Minh", "yyyy-MM-dd");
+  if (k.ngayNhan > ngayXaNhat) return `Ren chỉ nhận đặt trước tối đa ${NGAY_NHAN_XA_NHAT} ngày.`;
   if (k.hinhThuc === "Giao tận nơi" && !k.diaChiGiao) return "Vui lòng nhập địa chỉ giao.";
   return "";
 }
 
 // gioHang: [{ loai: "banh", id, viTriCo, viTriPL (phân loại, nếu cỡ có), soLuong } | { loai: "kem", id, viTriCo (bỏ trống = 0), soLuong }]
-function tinhGioHang(gioHang, menu) {
+function tinhGioHang_(gioHang, menu) {
   if (!Array.isArray(gioHang) || gioHang.length === 0) return { loi: "Giỏ hàng đang trống." };
   if (gioHang.length > 30) return { loi: "Giỏ hàng quá nhiều món." };
 
@@ -147,21 +167,21 @@ function tinhGioHang(gioHang, menu) {
 
 // Ghi 1 đơn xuống dòng mới của sheet "Don hang", kèm định dạng cho riêng dòng đó
 // (không phụ thuộc định dạng sẵn → đơn thứ bao nhiêu cũng đúng)
-function ghiDongDon(don) {
-  const sheet = laySheet(SHEET.DON_HANG);
+function ghiDongDon_(don) {
+  const sheet = laySheet_(SHEET.DON_HANG);
   const dong = sheet.getLastRow() + 1;
   if (dong > sheet.getMaxRows()) sheet.insertRowsAfter(sheet.getMaxRows(), 50);
 
   const vung = sheet.getRange(dong, 1, 1, COT_DON_HANG.length);
   vung.setNumberFormats([COT_DON_HANG.map(([t]) => (COT_DANG_CHU.includes(t) ? "@" : "General"))]);
-  vung.setValues([COT_DON_HANG.map(([t]) => chongCongThuc(don[t]))]);
+  vung.setValues([COT_DON_HANG.map(([t]) => chongCongThuc_(don[t]))]);
 
-  sheet.getRange(dong, viTriCot("daNhanCoc")).insertCheckboxes();
-  sheet.getRange(dong, viTriCot("trangThai")).setDataValidation(quyTacTrangThai());
+  sheet.getRange(dong, viTriCot_("daNhanCoc")).insertCheckboxes();
+  sheet.getRange(dong, viTriCot_("trangThai")).setDataValidation(quyTacTrangThai_());
 }
 
 // Mã đơn dạng DB261201-001: ngày + số thứ tự trong ngày (dùng khi đã giữ khóa)
-function taoMaDon() {
+function taoMaDon_() {
   const ngay = Utilities.formatDate(new Date(), "Asia/Ho_Chi_Minh", "yyMMdd");
   const kho = PropertiesService.getScriptProperties();
   const khoa = "soDon_" + ngay;
@@ -173,7 +193,7 @@ function taoMaDon() {
 }
 
 // Giới hạn tổng số đơn toàn tiệm mỗi phút
-function duoiGioiHanTong() {
+function duoiGioiHanTong_() {
   const cache = CacheService.getScriptCache();
   const khoa = "tong_" + Utilities.formatDate(new Date(), "Asia/Ho_Chi_Minh", "yyyyMMddHHmm");
   const daDat = Number(cache.get(khoa) || 0);
@@ -182,7 +202,7 @@ function duoiGioiHanTong() {
   return true;
 }
 
-function choPhepDatTiep(soDienThoai) {
+function choPhepDatTiep_(soDienThoai) {
   const cache = CacheService.getScriptCache();
   const khoa = "spam_" + soDienThoai;
   const daDat = Number(cache.get(khoa) || 0);

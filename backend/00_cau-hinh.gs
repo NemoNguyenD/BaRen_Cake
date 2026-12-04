@@ -29,7 +29,13 @@ const TELEGRAM_HIEN_LAI = false;
 // Tối đa 1 tin cho mỗi loại lỗi trong `phut` phút để không bị spam.
 // Muốn báo lỗi về chat RIÊNG (không vào nhóm có nhân viên): thêm Thuộc tính tập lệnh
 // TELEGRAM_CHAT_ID_LOI = mã chat riêng của bạn. Không có thì gửi vào nhóm báo đơn.
-const BAO_LOI = { batBaoLoi: true, phut: 10 };
+const BAO_LOI = { batBaoLoi: true, phut: 10, toiDaMoiGio: 10 };   // toiDaMoiGio: tổng số tin báo lỗi tối đa mỗi giờ
+
+// Tra cứu đơn: 1 mã đơn sai quá `soLanSai` lần → khóa `phut` phút; toàn web tối đa `moiPhut` lượt/phút
+const TRA_CUU = { soLanSai: 5, phut: 30, moiPhut: 60 };
+
+// Ngày nhận bánh xa nhất khách được chọn (số ngày tính từ hôm nay)
+const NGAY_NHAN_XA_NHAT = 90;
 
 // Tên các sheet (tab) trong Google Sheet
 const SHEET = {
@@ -44,6 +50,7 @@ const SHEET = {
   GIA_VON: "Gia von",
   CHI_PHI_CO_DINH: "Chi phi co dinh",
   BAO_CAO: "Bao cao thang",
+  NHAT_KY: "Nhat ky",            // ai sửa gì qua Telegram (giá, cài đặt, trạng thái đơn…)
 };
 
 // Số cỡ tối đa cho 1 bánh / 1 phụ kiện (cột Cỡ 1..5, Giá 1..5). 1 cỡ thì chỉ điền Cỡ 1 + Giá 1.

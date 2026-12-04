@@ -32,31 +32,32 @@ const COT_TIEN = ["gia", "gia1", "gia2", "gia3", "gia4", "gia5", "giaMua", "soTi
 const MAU = { tieuDe: "#fbeee6", nhapTay: "#fff3c4", tuTinh: "#e8eaed", tong: "#fbeee6" };
 
 function suaVaSapXep() {
-  if (!hoiChu("Sửa lỗi công thức và sắp xếp lại các bảng? (Số bạn đã nhập được giữ nguyên)")) return;
-  boSungCotThieu();
-  dauCongThuc(true); // kiểm tra lại Sheet dùng dấu "," hay ";" trong công thức
-  const soDong = sapXepGiaVon();
-  const soNam = taoLaiBaoCao();
-  dinhDangTatCa();
-  xoaCacheMenu();
-  thongBaoChoChu(`Xong! Gia von: ${soDong} dòng đã sắp xếp + sửa công thức. Bao cao thang: ${soNam} năm. Đã định dạng lại các bảng.`);
+  chiTrongSheet_();
+  if (!hoiChu_("Sửa lỗi công thức và sắp xếp lại các bảng? (Số bạn đã nhập được giữ nguyên)")) return;
+  boSungCotThieu_();
+  dauCongThuc_(true); // kiểm tra lại Sheet dùng dấu "," hay ";" trong công thức
+  const soDong = sapXepGiaVon_();
+  const soNam = taoLaiBaoCao_();
+  dinhDangTatCa_();
+  xoaCacheMenu_();
+  thongBaoChoChu_(`Xong! Gia von: ${soDong} dòng đã sắp xếp + sửa công thức. Bao cao thang: ${soNam} năm. Đã định dạng lại các bảng.`);
 }
 
 /* ---------- Gia von: ghi lại + sắp xếp ---------- */
-function sapXepGiaVon() {
+function sapXepGiaVon_() {
   const GV = SHEET.GIA_VON;
   const gv = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(GV);
   if (!gv) return 0;
 
   // Thứ tự xuất hiện trong menu
   const thuTu = {};
-  docBang(SHEET.BANH).filter((b) => b.id).forEach((b, i) => (thuTu["Bánh|" + b.id] = i));
-  docBang(SHEET.BAN_KEM).filter((k) => k.id).forEach((k, i) => (thuTu["Bán kèm|" + k.id] = i));
+  docBang_(SHEET.BANH).filter((b) => b.id).forEach((b, i) => (thuTu["Bánh|" + b.id] = i));
+  docBang_(SHEET.BAN_KEM).filter((k) => k.id).forEach((k, i) => (thuTu["Bán kèm|" + k.id] = i));
 
   // Đọc dòng cũ, bỏ trùng, giữ số đã nhập
   const daGap = new Set();
   const dsMon = [];
-  docBang(GV).filter((d) => d.ma).forEach((d) => {
+  docBang_(GV).filter((d) => d.ma).forEach((d) => {
     const loai = ["Bán kèm", "Phân loại"].includes(d.loai) ? d.loai : "Bánh";
     const soCo = loai === "Phân loại" ? String(d.soCo) : Number(d.soCo) || 0;
     const khoa = `${d.ma}|${soCo}`;
@@ -67,7 +68,7 @@ function sapXepGiaVon() {
     dsMon.push({ ma: d.ma, loai, soCo, nhap });
   });
   // Dòng phân loại: lấy tên + giá cộng thêm mới nhất từ sheet Banh
-  const dsPL = dsPhanLoaiGiaVon();
+  const dsPL = dsPhanLoaiGiaVon_();
   dsMon.filter((m) => m.loai === "Phân loại").forEach((m) => {
     const pl = dsPL[`${m.ma}|${m.soCo}`];
     m.tenCo = pl ? pl.tenCo : "(đã xóa)";
@@ -93,20 +94,20 @@ function sapXepGiaVon() {
   const soCot = COT_BANG[GV].length;
   if (gv.getLastRow() > 1) gv.getRange(2, 1, gv.getLastRow() - 1, soCot).clearContent();
   const dsDong = dsMon.map((m, i) => {
-    const dong = dongGiaVon(m, 2 + i);
+    const dong = dongGiaVon_(m, 2 + i);
     COT_BANG[GV].forEach(([t], j) => {
       if (COT_NHAP_GIA_VON.includes(t) && m.nhap[t] !== undefined && m.nhap[t] !== "") dong[j] = m.nhap[t];
     });
     return dong;
   });
-  ghiBang(gv, 2, dsDong);
-  dongBoGiaVon(); // thêm món/cỡ mới còn thiếu (vd cỡ 4, 5)
-  khoiTaoLoiNhuan(); // định dạng số, tô màu lãi thấp
+  ghiBang_(gv, 2, dsDong);
+  dongBoGiaVon_(); // thêm món/cỡ mới còn thiếu (vd cỡ 4, 5)
+  khoiTaoLoiNhuan_(); // định dạng số, tô màu lãi thấp
   return gv.getLastRow() - 1;
 }
 
 /* ---------- Bao cao thang: tạo lại các năm ---------- */
-function taoLaiBaoCao() {
+function taoLaiBaoCao_() {
   const bc = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET.BAO_CAO);
   if (!bc) return 0;
   const dsNam = new Set([new Date().getFullYear()]);
@@ -115,12 +116,12 @@ function taoLaiBaoCao() {
       .forEach(([a]) => { const m = String(a).match(/(\d{4})/); if (m) dsNam.add(Number(m[1])); });
     bc.getRange(2, 1, bc.getLastRow() - 1, COT_BANG[SHEET.BAO_CAO].length).clear();
   }
-  [...dsNam].sort().forEach((nam) => taoBaoCaoNam(nam));
+  [...dsNam].sort().forEach((nam) => taoBaoCaoNam_(nam));
   return dsNam.size;
 }
 
 /* ---------- Định dạng mọi sheet ---------- */
-function dinhDangTatCa() {
+function dinhDangTatCa_() {
   const file = SpreadsheetApp.getActiveSpreadsheet();
   Object.keys(COT_BANG).forEach((ten) => {
     const sheet = file.getSheetByName(ten);
