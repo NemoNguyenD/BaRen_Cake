@@ -595,5 +595,46 @@ body {
   }
 }
 
+/* Dịp lễ: bảng màu được bật bằng data-su-kien do backend trả về. */
+:root[data-su-kien="noel"] {
+  --mau-chinh: #b83e54; --mau-chinh-dam: #8e293f; --mau-phu: #d8b66c;
+  --mau-chu: #44342d; --mau-chu-nhat: #68574d; --mau-nen: #fff8f0; --mau-nen-2: #f2e6d9;
+  --mau-the: #fffdf9; --mau-vien: #e5cdbb; --bong: 0 8px 0 #e7d3c2;
+}
+:root[data-su-kien="tet"] {
+  --mau-chinh: #bd3038; --mau-chinh-dam: #92232b; --mau-phu: #e6b94e;
+  --mau-chu: #542d27; --mau-chu-nhat: #765147; --mau-nen: #fff8eb; --mau-nen-2: #f6e7c8;
+  --mau-the: #fffdf6; --mau-vien: #e8c982; --bong: 0 8px 0 #ecd7a8;
+}
+:root[data-su-kien="valentine"] {
+  --mau-chinh: #e64d78; --mau-chinh-dam: #bd315c; --mau-phu: #ffd5df;
+  --mau-chu: #572a3a; --mau-chu-nhat: #765061; --mau-nen: #fff1f5; --mau-nen-2: #ffe0e9;
+  --mau-the: #fffafd; --mau-vien: #f3bfd0; --bong: 0 8px 0 #f0c8d5;
+}
+:root[data-su-kien="8-3"] {
+  --mau-chinh: #bf5277; --mau-chinh-dam: #963955; --mau-phu: #e9c56b;
+  --mau-chu: #493744; --mau-chu-nhat: #665267; --mau-nen: #fff5f7; --mau-nen-2: #f3e5ee;
+  --mau-the: #fffdfd; --mau-vien: #e6c6d4; --bong: 0 8px 0 #e8d2dd;
+}
+:root[data-su-kien="trung-thu"] {
+  --mau-chinh: #bb6337; --mau-chinh-dam: #8c4528; --mau-phu: #e6bd58;
+  --mau-chu: #3f3542; --mau-chu-nhat: #62535d; --mau-nen: #fff7eb; --mau-nen-2: #efe5d4;
+  --mau-the: #fffdf8; --mau-vien: #e5cda6; --bong: 0 8px 0 #e8d7ba;
+}
+:root[data-su-kien="20-10"] {
+  --mau-chinh: #ae4f75; --mau-chinh-dam: #873958; --mau-phu: #e9c36d;
+  --mau-chu: #4c3443; --mau-chu-nhat: #6a5263; --mau-nen: #fff3f6; --mau-nen-2: #f1e1e9;
+  --mau-the: #fffdfd; --mau-vien: #e7c2d0; --bong: 0 8px 0 #e7d0da;
+}
+:root[data-su-kien="20-11"] {
+  --mau-chinh: #3c7187; --mau-chinh-dam: #2d5668; --mau-phu: #dda95e;
+  --mau-chu: #303d49; --mau-chu-nhat: #53616b; --mau-nen: #f4f8f8; --mau-nen-2: #e2eeee;
+  --mau-the: #fffefd; --mau-vien: #bfd4d8; --bong: 0 8px 0 #cedfe0;
+}
+:root[data-su-kien] .nut--chinh { box-shadow: 0 4px 0 var(--mau-chinh-dam); }
+:root[data-su-kien] .nut--chinh:active { box-shadow: 0 1px 0 var(--mau-chinh-dam); }
+:root[data-su-kien] .chip.dang-chon { box-shadow: 0 3px 0 var(--mau-chinh-dam); }
+:root[data-su-kien] .chan-trang { background: var(--mau-chu); }
+
 /* Hai nút gửi đơn (Zalo + Messenger) xếp chồng: chừa khoảng cách */
 .bao-zalo .nut + .nut { margin-top: 8px; }

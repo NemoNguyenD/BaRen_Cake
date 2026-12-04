@@ -97,6 +97,7 @@ function docCaiDat_() {
     khauHieu: khauHieuHienTai_(gt),            // "" = web dùng câu trong cau-hinh.js (xem 14_khau-hieu.gs)
     khauHieuTuDong: tuDongDoiCauChao_(gt),
     khauHieuGoc: String(gt.khauHieu || ""),
+    suKien: suKienHienTai_(gt),                 // giao diện tự đổi từ 15 ngày trước đến hết 2 ngày sau dịp lễ
   };
 }
 

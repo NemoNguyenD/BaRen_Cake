@@ -176,6 +176,24 @@ function thongBao(noiDung) {
 
 const KHAU_HIEU_GOC = CAU_HINH.khauHieu; // câu chào trong cau-hinh.js – dùng khi Sheet để trống
 
+// Giao diện, logo và họa tiết đổi theo dịp do backend trả về; ngoài dịp dùng logo gốc.
+function ganSuKienWeb_(suKien) {
+  const ma = suKien && /^[a-z0-9-]+$/.test(String(suKien.ma || "")) ? suKien.ma : "";
+  if (ma) document.documentElement.dataset.suKien = ma;
+  else delete document.documentElement.dataset.suKien;
+
+  const duongDanLogo = ma && /^anh\/logo-(?:noel|tet|valentine|trung-thu)\.jpg$/.test(String(suKien.logo || ""))
+    ? suKien.logo + "?v=20261205b"
+    : "";
+  const logoLon = document.querySelector(".mo-dau__logo");
+  if (logoLon) logoLon.src = duongDanLogo || "anh/logo-lon.jpg?v=20261205b";
+
+  const macDinh = ["🍓", "🧁", "🍬", "🌸"];
+  document.querySelectorAll(".mo-dau__hinh .bay").forEach((el, i) => {
+    el.textContent = Array.isArray(suKien?.trangTri) ? (suKien.trangTri[i] || macDinh[i]) : macDinh[i];
+  });
+}
+
 function dienThongTinTiem() {
   document.title = (LA_BAN_TEST ? "[TEST] " : "") + CAU_HINH.tenTiem;
   document.querySelectorAll("[data-ten-tiem]").forEach((el) => (el.textContent = CAU_HINH.tenTiem));
@@ -1184,6 +1202,7 @@ function apDungMenuBackend(kq) {
   // Câu chào đầu web: đổi qua Telegram / theo ngày lễ (backend 14_khau-hieu.gs). Trống = câu trong cau-hinh.js
   CAU_HINH.khauHieu = kq.caiDat.khauHieu || KHAU_HIEU_GOC;
   if ($("khauHieu")) $("khauHieu").textContent = CAU_HINH.khauHieu;
+  ganSuKienWeb_(kq.caiDat.suKien || null);
 }
 
 function ganSuKien() {
