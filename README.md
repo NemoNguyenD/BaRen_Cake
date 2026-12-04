@@ -19,6 +19,7 @@ Web bán bánh làm tay cho tiệm nhỏ: khách xem bánh, chọn cỡ, đặt 
 - Giao diện sự kiện: từ 15 ngày trước đến hết 2 ngày sau lễ, web tự đổi màu sắc, họa tiết và câu chào rồi trở về mặc định. Logo lớn lấy ảnh đầu vào cho Noel, Tết, Valentine, Trung thu; dịp khác giữ logo lớn mặc định, logo nhỏ luôn giữ logo thương hiệu. Trong Telegram → ⚙️ Cài đặt tiệm → ✨ Câu chào & giao diện lễ, có thể bật/tắt lịch, xem thử một dịp ngay, chờ đúng dịp đã chọn hoặc dùng lịch tự động cho mọi dịp.
 - Riêng Noel: nền đỏ ấm, chấm cốm được thay bằng họa tiết hộp quà và kẹo Giáng sinh.
 - Riêng Tết Việt: bảng đỏ son – vàng ấm, nền điểm mây vàng, đèn lồng đỏ và hoa mai; phần mở đầu có sắc xuân vàng nhẹ.
+- Các dịp còn lại có tông và họa tiết riêng: Valentine (trái tim/hoa hồng), 8/3 và 20/10 (hoa), Trung thu (trăng/đèn lồng), 20/11 (sách/bút), mùa hè (mặt trời/lá/nước). Logo lớn dùng PNG nền trong suốt; ảnh JPG gốc được giữ nguyên làm bản dự phòng.
 
 **Cho chủ tiệm**
 - Sửa menu, giá, % cọc, tạm ngưng nhận đơn **ngay trong Google Sheet** – web tự cập nhật

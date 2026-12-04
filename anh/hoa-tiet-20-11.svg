@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="300" viewBox="0 0 320 300" fill="none">
+  <g opacity=".19" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M54 68c23-12 45-12 67 0v60c-22-12-44-12-67 0V68Zm67 0c23-12 45-12 67 0v60c-22-12-44-12-67 0V68Z" fill="#dbe9ef" stroke="#557b8b" stroke-width="3"/><path d="M121 68v61m-54-43h35m-35 13h29m35-13h35m-35 13h29" stroke="#7295a0" stroke-width="2"/>
+    <path d="m232 56 12 4-40 111-12-4 40-111Z" fill="#e9c25d" stroke="#b68e37" stroke-width="3"/><path d="m192 167-5 18 17-14" fill="#d5a56c" stroke="#9c7550" stroke-width="3"/>
+    <g fill="#f0c75c" stroke="#b18a36" stroke-width="2"><circle cx="234" cy="221" r="8"/><circle cx="224" cy="211" r="7"/><circle cx="236" cy="206" r="7"/><circle cx="246" cy="214" r="7"/><circle cx="243" cy="226" r="7"/><circle cx="229" cy="229" r="7"/></g><circle cx="234" cy="218" r="3" fill="#628b8e"/>
+    <path d="M91 204c18-13 36-13 54 0m-54 0c13 2 22 8 28 19m-28-19c-6 7-8 14-7 22" stroke="#728f70" stroke-width="4"/>
+    <path d="m252 90 4-11 4 11 11 4-11 4-4 11-4-11-11-4 11-4ZM83 164l3-8 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="#d6ad50" stroke="#bf9a43" stroke-width="2"/>
+  </g>
+</svg>
