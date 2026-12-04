@@ -4,7 +4,7 @@
    Sheet "Cai dat":
      khauHieu        – câu chào đang dùng ("" = dùng câu trong cau-hinh.js của web)
      khauHieuTuDong  – Có / Không (trống = Có): tự đổi câu chào, giao diện và logo từ 15 ngày trước đến hết 2 ngày sau dịp
-   Sửa qua Telegram: vùng ⚙️ Cài đặt tiệm → ✨ Câu chào đầu web (chọn câu mẫu, tự nhập, bật/tắt tự đổi).
+   Sửa qua Telegram: vùng ⚙️ Cài đặt tiệm → ✨ Câu chào & giao diện lễ (chọn câu mẫu, tự nhập, bật/tắt tự đổi câu chào, giao diện và logo).
    Sửa câu mẫu / thêm dịp: sửa danh sách CAU_CHAO_MAU bên dưới.
    ============================================================= */
 

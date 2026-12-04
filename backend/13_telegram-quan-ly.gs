@@ -175,7 +175,7 @@ function manHinhVung_(vung, laChuTiem = true) {
       phim: [[nutM_("💳 % cọc", "ci", "phanTramCoc"), nutM_("📅 Số ngày đặt trước", "ci", "soNgayDatTruoc")],
         [nutM_("🚚 Phí giao", "ci", "phiGiaoHang"), nutM_("📝 Câu thông báo", "ci", "thongBao")],
         [nutM_(cd.nhanDon ? "⏸ Tạm ngưng nhận đơn" : "▶️ Mở lại nhận đơn", "ct")],
-        [nutM_("✨ Câu chào đầu web", "cc")],
+        [nutM_("✨ Câu chào & giao diện lễ", "cc")],
         [nutM_("🤖 Nhắc cọc & tự hủy", "td")], [nutNha()]],
     };
   }
@@ -410,9 +410,9 @@ function xuLyMenuBam_(cq, phan) {
   if (viec === "cct") {
     const bat = !docCaiDat_().khauHieuTuDong;
     ghiCaiDat_("khauHieuTuDong", bat ? "Có" : "Không"); xoaCacheMenu_();
-    ghiNhatKy_(tenNguoi_(nguoi), "Câu chào tự đổi theo lễ", "Cài đặt", bat ? "Không" : "Có", bat ? "Có" : "Không");
+    ghiNhatKy_(tenNguoi_(nguoi), "Câu chào/giao diện/logo tự đổi lễ", "Cài đặt", bat ? "Không" : "Có", bat ? "Có" : "Không");
     const m = manHinhKhauHieu_(); suaTin_(cq, m.chu, m.phim);
-    return traLoi(bat ? "Đã bật tự đổi theo lễ" : "Đã tắt tự đổi theo lễ");
+    return traLoi(bat ? "Đã bật tự đổi câu chào, giao diện và logo theo lễ" : "Đã tắt tự đổi câu chào, giao diện và logo theo lễ");
   }
 
   // ----- Báo cáo & chi phí -----
@@ -548,9 +548,9 @@ function baoCaoThang_(luiThang) {
 function manHinhKhauHieu_() {
   const cd = docCaiDat_();
   const le = dipLeHomNay_();
-  const chu = `<b>✨ Câu chào đầu web</b>\n` +
+  const chu = `<b>✨ Câu chào & giao diện lễ</b>\n` +
     `Đang hiện: ${cd.khauHieu ? "<i>" + h(cd.khauHieu) + "</i>" : "<i>(câu mặc định trong cau-hinh.js)</i>"}\n` +
-    `🤖 Tự đổi theo ngày lễ: <b>${cd.khauHieuTuDong ? "BẬT" : "TẮT"}</b>` +
+    `🤖 Tự đổi câu chào, giao diện & logo: <b>${cd.khauHieuTuDong ? "BẬT" : "TẮT"}</b>` +
     (cd.khauHieuTuDong && le ? ` – đang dịp ${h(le.ten)}` : "") +
     (cd.khauHieuTuDong && le && cd.khauHieuGoc ? `\n(hết dịp sẽ về: <i>${h(cd.khauHieuGoc)}</i>)` : "") +
     `\n\nChọn câu mẫu (đặt làm câu cố định), hoặc tự nhập:`;
@@ -558,7 +558,7 @@ function manHinhKhauHieu_() {
   const hang = [];
   for (let i = 0; i < mau.length; i += 2) hang.push(mau.slice(i, i + 2));
   hang.push([nutM_("✍️ Tự nhập câu", "ccn"), nutM_("↩️ Câu mặc định", "ccd")]);
-  hang.push([nutM_(cd.khauHieuTuDong ? "🤖 Tắt tự đổi theo lễ" : "🤖 Bật tự đổi theo lễ", "cct")]);
+  hang.push([nutM_(cd.khauHieuTuDong ? "🤖 Tắt tự đổi (câu/giao diện/logo)" : "🤖 Bật tự đổi (câu/giao diện/logo)", "cct")]);
   hang.push([nutVe("caidat")]);
   return { chu, phim: hang };
 }

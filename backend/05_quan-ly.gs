@@ -146,7 +146,7 @@ function khoiTao() {
       ["nhanDon", "Có", "Có / Không – tạm ngưng nhận đơn online"],
       ["thongBao", "", "Câu thông báo khi tạm ngưng (vd: Tiệm nghỉ Tết đến 10/2)"],
       ["khauHieu", "", "Câu chào đầu web. Để trống = dùng câu trong cau-hinh.js"],
-      ["khauHieuTuDong", "Có", "Có / Không – tự đổi câu chào theo ngày lễ (Noel, Tết, 8/3…)"],
+      ["khauHieuTuDong", "Có", "Có / Không – tự đổi câu chào, giao diện và logo theo lễ (15 ngày trước đến 2 ngày sau)"],
     ].forEach((dong) => caiDat.appendRow(dong));
   }
 
