@@ -643,3 +643,16 @@ body {
 
 /* Hai nút gửi đơn (Zalo + Messenger) xếp chồng: chừa khoảng cách */
 .bao-zalo .nut + .nut { margin-top: 8px; }
+
+/* Tra cứu và liên hệ: giới hạn bề ngang, giảm khoảng trống trên/dưới. */
+#tra-cuu { padding-block: 32px; }
+#tra-cuu > .khung { max-width: 820px; }
+#tra-cuu .tra-cuu, #tra-cuu .the-tra-cuu { max-width: 100%; }
+.chan-trang { padding: 20px 0; }
+.chan-trang__trong { max-width: 1000px; gap: 12px; }
+.chan-trang__lien-he { gap: 8px; align-items: center; }
+.chan-trang__lien-he .nut { padding: 9px 14px; }
+@media (min-width: 720px) {
+  #tra-cuu { padding-block: 36px; }
+  .chan-trang__trong { grid-template-columns: minmax(0, 1fr) auto; }
+}

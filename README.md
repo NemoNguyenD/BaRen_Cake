@@ -16,6 +16,8 @@ Web bán bánh làm tay cho tiệm nhỏ: khách xem bánh, chọn cỡ, đặt 
 - **Cọc % tiền bánh** (không tính phụ kiện, phí giao) + **mã QR VietQR** điền sẵn số tiền và nội dung = mã đơn
 - Hóa đơn tạm, gửi đơn qua Zalo, **tra cứu trạng thái đơn** bằng mã đơn + 4 số cuối điện thoại
 - Giao diện điện thoại 2 cột, nút "Xem thêm", thẻ chia sẻ đẹp khi gửi link Zalo/Facebook
+- Giao diện sự kiện: từ 15 ngày trước đến hết 2 ngày sau lễ, web tự đổi màu sắc, họa tiết và câu chào rồi trở về mặc định. Logo lớn lấy ảnh đầu vào cho Noel, Tết, Valentine, Trung thu; dịp khác giữ logo lớn mặc định, logo nhỏ luôn giữ logo thương hiệu. Trong Telegram → ⚙️ Cài đặt tiệm → ✨ Câu chào & giao diện lễ, có thể bật/tắt lịch, xem thử một dịp ngay, chờ đúng dịp đã chọn hoặc dùng lịch tự động cho mọi dịp.
+- Riêng Noel: nền đỏ ấm, chấm cốm được thay bằng họa tiết hộp quà và kẹo Giáng sinh.
 
 **Cho chủ tiệm**
 - Sửa menu, giá, % cọc, tạm ngưng nhận đơn **ngay trong Google Sheet** – web tự cập nhật
@@ -91,3 +93,6 @@ Code nằm ở `backend/` – đẩy lên Google bằng `backend\day-len.ps1 tes
 | `/test/` (Test) | Sheet **test** (đơn thử không lẫn đơn thật) | `linkBackendTest` trong `cau-hinh.js` (để trống = dùng chung Sheet chính) |
 
 Backend gặp lỗi → tự báo Telegram "⚠️ LỖI HỆ THỐNG WEB BaRen" (tối đa 1 tin / 10 phút cho mỗi lỗi).
+
+- Giao diện gọn hơn: giới hạn bề ngang và giảm khoảng đệm của Tra cứu đơn; chân trang liên hệ hẹp, thấp và các nút sát nhau hơn.
+
