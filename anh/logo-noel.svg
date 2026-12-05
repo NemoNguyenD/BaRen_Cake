@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <image href="logo-lon.jpg" width="400" height="400" preserveAspectRatio="xMidYMid meet"/>
+  <g fill="none" stroke="#28734d" stroke-width="7" stroke-linecap="round">
+    <path d="M40 63l13 13m0-13L40 76m6-18v23m-11-12h22"/><path d="M346 317l13 13m0-13l-13 13m6-18v23m-11-12h22"/>
+  </g>
+  <g fill="#c83c4e" stroke="#fff4e5" stroke-width="3">
+    <circle cx="37" cy="318" r="13"/><circle cx="365" cy="76" r="13"/>
+  </g>
+  <g fill="#e6bd68"><circle cx="64" cy="339" r="6"/><circle cx="339" cy="55" r="6"/></g>
+</svg>

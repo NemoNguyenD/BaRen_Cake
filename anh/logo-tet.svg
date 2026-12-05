@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <image href="logo-lon.jpg" width="400" height="400" preserveAspectRatio="xMidYMid meet"/>
+  <g fill="#ef91a1" stroke="#fff7e8" stroke-width="2">
+    <circle cx="43" cy="67" r="11"/><circle cx="55" cy="59" r="11"/><circle cx="66" cy="68" r="11"/><circle cx="55" cy="79" r="11"/>
+    <circle cx="346" cy="324" r="11"/><circle cx="358" cy="316" r="11"/><circle cx="369" cy="325" r="11"/><circle cx="358" cy="336" r="11"/>
+  </g>
+  <g fill="#e6b94e"><circle cx="55" cy="68" r="5"/><circle cx="358" cy="325" r="5"/><path d="M44 92h23v20H44zM333 269h23v20h-23z"/></g>
+  <g fill="#bd3038"><path d="M42 91h27l-4 8H46zM331 268h27l-4 8h-19z"/></g>
+</svg>
