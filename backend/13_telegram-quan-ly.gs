@@ -133,7 +133,23 @@ function docBangCoDong_(tenSheet) {
 }
 
 // Nút: m|<mã sheet>|<việc>|<tham số...>
-function nutM_(chu, ...phan) { return { text: chu, callback_data: ["m", maSheetNgan_(), ...phan].join("|").slice(0, 64) }; }
+// Telegram giới hạn callback_data 64 byte. Dài hơn (vd mã bánh tự đặt quá dài) → cất phần tham số
+// vào bộ nhớ tạm 6 giờ, nút chỉ mang mã ngắn: m|<mã sheet>|@|<mã tạm>. Hết hạn → báo gõ /menu.
+const HAN_NUT_DAI = 21600;
+function nutM_(chu, ...phan) {
+  const sheet = maSheetNgan_();
+  const data = ["m", sheet, ...phan].join("|");
+  if (Utilities.newBlob(data).getBytes().length <= 64) return { text: chu, callback_data: data };
+  const ma = Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, data)).replace(/[=|]/g, "").slice(0, 16);
+  CacheService.getScriptCache().put("nut_" + ma, JSON.stringify(phan), HAN_NUT_DAI);
+  return { text: chu, callback_data: `m|${sheet}|@|${ma}` };
+}
+// Đọc lại tham số của nút dài (xem nutM_). null = hết hạn.
+function moNutDai_(phan) {
+  if (phan[0] !== "@") return phan;
+  const s = CacheService.getScriptCache().get("nut_" + String(phan[1] || ""));
+  return s ? JSON.parse(s) : null;
+}
 const nutVe = (vung) => nutM_("⬅️ Quay lại", "v", vung);
 const nutNha = () => nutM_("🏠 Menu", "v", "");
 
@@ -263,6 +279,8 @@ function xuLyLenhQuanLy_(tin, lenh, thamSo) {
 /* ---------- Bấm nút m|... ---------- */
 function xuLyMenuBam_(cq, phan) {
   const traLoi = (chu, canhBao) => goiTelegram_("answerCallbackQuery", { callback_query_id: cq.id, text: chu || "", show_alert: Boolean(canhBao) });
+  phan = moNutDai_(phan);
+  if (!phan) return traLoi("Nút này đã hết hạn (quá 6 giờ) – gõ /menu để mở lại.", true);
   const [viec, a, b] = phan;
   const chatId = cq.message.chat.id;
   const thread = cq.message.is_topic_message ? cq.message.message_thread_id : undefined;
@@ -344,6 +362,7 @@ function xuLyMenuBam_(cq, phan) {
     const tt = docTrangThaiNhap_(chatId, nguoi);
     if (!tt || tt.viec !== "tb_loai") return traLoi("Phiên thêm bánh đã hết, bấm ➕ Thêm bánh lại.", true);
     const loai = docBang_(SHEET.LOAI_BANH).filter((l) => l.id)[Number(a)];
+    if (!loai) return traLoi("Danh sách loại bánh vừa thay đổi – bấm ➕ Thêm bánh lại.", true);
     hoiNhap_(chatId, thread, nguoi, `➕ <b>${h(tt.ten)}</b> (3/4) – Cỡ và giá, cách nhau dấu <code>;</code> (tối đa 5 cỡ):`,
       { viec: "tb_co", ten: tt.ten, loai: loai.id, bieuTuong: loai.bieuTuong }, "16 cm = 350000; 20 cm = 480000");
     suaTin_(cq, `Loại: <b>${h(loai.ten)}</b> ✓`, []);

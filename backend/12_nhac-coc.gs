@@ -95,8 +95,9 @@ function huyDonTuDong_(maDon) {
     oTrangThai.setValue("Đã hủy");
     const luc = Utilities.formatDate(new Date(), "Asia/Ho_Chi_Minh", "dd/MM HH:mm");
     const oGhiChu = sheet.getRange(dong, viTriCot_("ghiChuTiem"));
-    const ghiChu = String(oGhiChu.getValue() || "");
-    oGhiChu.setValue(`${ghiChu ? ghiChu + " | " : ""}${luc} Tự hủy: quá ${NHAC_COC.huySauNgay} ngày chưa cọc`);
+    let ghiChu = String(oGhiChu.getValue() || "");
+    if (ghiChu.length > 1500) ghiChu = "…" + ghiChu.slice(-1200); // giống nút bấm: ô không phình mãi
+    oGhiChu.setValue(chongCongThuc_(`${ghiChu ? ghiChu + " | " : ""}${luc} Tự hủy: quá ${NHAC_COC.huySauNgay} ngày chưa cọc`));
     ghiNhatKy_("Tự động", "Tự hủy đơn", maDon, "chưa cọc", "Đã hủy");
     return true;
   } finally {
