@@ -176,6 +176,24 @@ function thongBao(noiDung) {
 
 const KHAU_HIEU_GOC = CAU_HINH.khauHieu; // câu chào trong cau-hinh.js – dùng khi Sheet để trống
 
+// Giao diện, logo và họa tiết đổi theo dịp do backend trả về; ngoài dịp dùng logo gốc.
+function ganSuKienWeb_(suKien) {
+  const ma = suKien && /^[a-z0-9-]+$/.test(String(suKien.ma || "")) ? suKien.ma : "";
+  if (ma) document.documentElement.dataset.suKien = ma;
+  else delete document.documentElement.dataset.suKien;
+
+  const duongDanLogo = ma && /^anh\/logo-(?:noel|tet|valentine|trung-thu)\.jpg$/.test(String(suKien.logo || ""))
+    ? suKien.logo.replace(/\.jpg$/, "-trong.png") + "?v=20261205g"
+    : "";
+  const logoLon = document.querySelector(".mo-dau__logo");
+  if (logoLon) logoLon.src = duongDanLogo || "anh/logo-lon-trong.png?v=20261205g";
+
+  const macDinh = ["🍓", "🧁", "🍬", "🌸"];
+  document.querySelectorAll(".mo-dau__hinh .bay").forEach((el, i) => {
+    el.textContent = Array.isArray(suKien?.trangTri) ? (suKien.trangTri[i] || macDinh[i]) : macDinh[i];
+  });
+}
+
 function dienThongTinTiem() {
   document.title = (LA_BAN_TEST ? "[TEST] " : "") + CAU_HINH.tenTiem;
   document.querySelectorAll("[data-ten-tiem]").forEach((el) => (el.textContent = CAU_HINH.tenTiem));
@@ -713,6 +731,11 @@ function noiDungDonDangChu(don) {
 //     └─ Thất bại   → GIỮ giỏ + thông tin, không hiện QR → cho "Gửi lại" hoặc gửi qua Zalo
 // Đơn gửi thất bại được nhớ lại để khi gửi lại vẫn dùng ĐÚNG mã đơn cũ (không sinh đơn trùng).
 let donChoGuiLai = null; // { dauVet, maDon }
+// Mã lần gửi: bấm gửi lại CÙNG đơn (mạng chập chờn) → backend nhận ra, không tạo đơn trùng
+let maGuiDon = null, dauVetMaGui = null;
+function taoMaGui() {
+  return window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+}
 
 async function xuLyDatBanh(e) {
   e.preventDefault();
@@ -770,9 +793,11 @@ async function xuLyDatBanh(e) {
   let don = null;
   let kq;
   if (coBackend()) {
+    if (dauVetMaGui !== dauVet) { maGuiDon = taoMaGui(); dauVetMaGui = dauVet; }
     kq = await guiDonDatBanh({
       ...khach,
       website: du.website,
+      maGui: maGuiDon,
       gioHang: gioHang.map((m) => ({ loai: m.loaiMon, id: m.id, viTriCo: m.viTriCo, viTriPL: m.viTriPL, soLuong: m.soLuong })),
     });
     if (kq.ok) don = { ...khach, ...thongTinHoaDon, ...kq, daLuu: true };
@@ -817,6 +842,7 @@ async function xuLyDatBanh(e) {
 
   // 4b. Thành công: xác nhận + QR, xóa giỏ, nhớ đơn để khách xem lại
   donChoGuiLai = null;
+  maGuiDon = null; dauVetMaGui = null;
   luuDonVuaDat(don);
   // Báo Telegram cho Ren (khi dùng Google Sheet thì backend tự báo, không gửi trùng)
   if (!coBackend() && don.daLuu) baoDonTelegram(don);
@@ -1176,6 +1202,7 @@ function apDungMenuBackend(kq) {
   // Câu chào đầu web: đổi qua Telegram / theo ngày lễ (backend 14_khau-hieu.gs). Trống = câu trong cau-hinh.js
   CAU_HINH.khauHieu = kq.caiDat.khauHieu || KHAU_HIEU_GOC;
   if ($("khauHieu")) $("khauHieu").textContent = CAU_HINH.khauHieu;
+  ganSuKienWeb_(kq.caiDat.suKien || null);
 }
 
 function ganSuKien() {

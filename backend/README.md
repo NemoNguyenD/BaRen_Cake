@@ -44,3 +44,9 @@ Sau đó commit + push Git như bình thường để lưu lịch sử.
 | `clasp : không được nhận dạng` | Chưa cài clasp (bước 1) hoặc chưa mở PowerShell mới |
 | `running scripts is disabled` | Chạy 1 lần: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` |
 | Đẩy xong web không đổi | Thiếu Deployment ID đúng → lệnh deploy tạo link mới thay vì cập nhật link cũ |
+
+## Quy ước an toàn (từ 04/12)
+- Chỉ `doGet`, `doPost`, `onOpen`, `onEdit`, `nhacCoc` và các hàm của menu 🎂 là hàm công khai; mọi hàm nội bộ có hậu tố `_` (Apps Script không cho gọi hàm `_` từ bên ngoài). Thêm hàm mới: đặt tên có `_` trừ khi là mục menu / trigger.
+- Hàm menu gọi `chiTrongSheet_()` ở dòng đầu (chặn chạy ngoài Sheet).
+- Webhook Telegram sai mã bí mật trả `ContentService`, không trả trang HTML.
+

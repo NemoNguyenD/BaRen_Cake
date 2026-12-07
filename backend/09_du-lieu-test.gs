@@ -11,14 +11,15 @@
 const TIEN_TO_TEST = "test-";
 
 function napDataTest() {
-  if (!hoiChu("Thêm 20 bánh + 8 phụ kiện mẫu (mã test-...)? Nên chạy trên Sheet TEST.")) return;
-  boSungCotThieu(); // sheet cũ chưa có cột Cỡ 4, Cỡ 5... thì thêm vào
-  const loai = laySheet(SHEET.LOAI_BANH);
-  const banh = laySheet(SHEET.BANH);
-  const kem = laySheet(SHEET.BAN_KEM);
+  chiTrongSheet_();
+  if (!hoiChu_("Thêm 20 bánh + 8 phụ kiện mẫu (mã test-...)? Nên chạy trên Sheet TEST.")) return;
+  boSungCotThieu_(); // sheet cũ chưa có cột Cỡ 4, Cỡ 5... thì thêm vào
+  const loai = laySheet_(SHEET.LOAI_BANH);
+  const banh = laySheet_(SHEET.BANH);
+  const kem = laySheet_(SHEET.BAN_KEM);
 
   // Thêm loại bánh còn thiếu (giữ nguyên loại đã có)
-  const loaiDaCo = new Set(docBang(SHEET.LOAI_BANH).map((l) => l.id));
+  const loaiDaCo = new Set(docBang_(SHEET.LOAI_BANH).map((l) => l.id));
   [
     ["banh-kem", "Bánh kem sinh nhật", "🎂", 1],
     ["mousse", "Bánh mousse", "🍰", 2],
@@ -28,8 +29,8 @@ function napDataTest() {
   ].filter((d) => !loaiDaCo.has(d[0])).forEach((d) => loai.appendRow(d));
 
   // Bỏ qua món đã nạp trước đó (chạy lại không bị trùng)
-  const banhDaCo = new Set(docBang(SHEET.BANH).map((b) => b.id));
-  const kemDaCo = new Set(docBang(SHEET.BAN_KEM).map((k) => k.id));
+  const banhDaCo = new Set(docBang_(SHEET.BANH).map((b) => b.id));
+  const kemDaCo = new Set(docBang_(SHEET.BAN_KEM).map((k) => k.id));
 
   // Thêm cỡ cho vài bánh để thử nhiều cỡ: [tên cỡ, giá] nối sau Cỡ 1, Cỡ 2
   const THEM_CO = {
@@ -96,13 +97,14 @@ function napDataTest() {
   ].filter((d) => !kemDaCo.has(d[0]));
   dsKem.forEach((d) => kem.appendRow(d));
 
-  dongBoGiaVon();
-  xoaCacheMenu();
-  thongBaoChoChu(`Đã thêm ${dsBanh.length} bánh + ${dsKem.length} phụ kiện mẫu (mã test-...). Tải lại web để xem.`);
+  dongBoGiaVon_();
+  xoaCacheMenu_();
+  thongBaoChoChu_(`Đã thêm ${dsBanh.length} bánh + ${dsKem.length} phụ kiện mẫu (mã test-...). Tải lại web để xem.`);
 }
 
 function xoaDataTest() {
-  if (!hoiChu("Xóa mọi dòng có mã bắt đầu \"test-\" ở Banh, Ban kem, Gia von?")) return;
+  chiTrongSheet_();
+  if (!hoiChu_("Xóa mọi dòng có mã bắt đầu \"test-\" ở Banh, Ban kem, Gia von?")) return;
   let tong = 0;
   [SHEET.BANH, SHEET.BAN_KEM, SHEET.GIA_VON].forEach((ten) => {
     const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(ten);
@@ -116,6 +118,6 @@ function xoaDataTest() {
       }
     }
   });
-  xoaCacheMenu();
-  thongBaoChoChu(`Đã xóa ${tong} dòng data mẫu test.`);
+  xoaCacheMenu_();
+  thongBaoChoChu_(`Đã xóa ${tong} dòng data mẫu test.`);
 }

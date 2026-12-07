@@ -528,10 +528,10 @@ body {
   .mo-dau__hinh { font-size: 150px; }
 }
 
-/* Logo ở phần mở đầu: nền trắng của ảnh hòa vào nền hồng (không cần cắt ảnh) */
+/* Logo lớn đã có PNG trong suốt; giữ màu nguyên bản, không hòa trộn thêm với nền dịp lễ. */
 .mo-dau__logo {
   width: 200px; height: 200px; object-fit: contain; margin: 0 auto;
-  mix-blend-mode: multiply;                      /* phần trắng của ảnh lấy màu nền hồng */
+  mix-blend-mode: normal;
   animation: nhun-nhay 3s ease-in-out infinite;  /* nhún nhảy đặt trên chính ảnh */
 }
 /* Khung chứa logo KHÔNG được có hiệu ứng chuyển động, nếu có thì nền trắng không hòa được */
@@ -595,5 +595,104 @@ body {
   }
 }
 
+/* Dịp lễ: bảng màu được bật bằng data-su-kien do backend trả về. */
+:root[data-su-kien="noel"] {
+  --mau-chinh: #c9323f; --mau-chinh-dam: #98232f; --mau-phu: #d8a444;
+  --mau-chu: #4c2024; --mau-chu-nhat: #704047; --mau-nen: #fae3e1; --mau-nen-2: #efc6c4;
+  --mau-the: #fffaf7; --mau-vien: #e5b8b2; --bong: 0 8px 0 #e8c1bb;
+}
+:root[data-su-kien="noel"] body {
+  background-color: #fae3e1;
+  background-image: url("../anh/hoa-tiet-noel.svg");
+  background-size: 150px 150px;
+}
+:root[data-su-kien="tet"] {
+  --mau-chinh: #bf202c; --mau-chinh-dam: #941722; --mau-phu: #e4b342;
+  --mau-chu: #51272a; --mau-chu-nhat: #75464a; --mau-nen: #fff7e8; --mau-nen-2: #f8e8c8;
+  --mau-the: #fffaf0; --mau-vien: #e5bf70; --bong: 0 6px 0 #e9d4a9;
+}
+:root[data-su-kien="valentine"] {
+  --mau-chinh: #d8426c; --mau-chinh-dam: #ad2c53; --mau-phu: #f3b6c5;
+  --mau-chu: #562b3a; --mau-chu-nhat: #754a5a; --mau-nen: #fff3f6; --mau-nen-2: #ffe3eb;
+  --mau-the: #fffafd; --mau-vien: #edb5c5; --bong: 0 6px 0 #f0ccd6;
+}
+:root[data-su-kien="8-3"] {
+  --mau-chinh: #a84970; --mau-chinh-dam: #803652; --mau-phu: #d9b567;
+  --mau-chu: #493744; --mau-chu-nhat: #665267; --mau-nen: #fbf4f7; --mau-nen-2: #f1e4eb;
+  --mau-the: #fffdfd; --mau-vien: #ddc0ce; --bong: 0 6px 0 #e6d3dc;
+}
+:root[data-su-kien="trung-thu"] {
+  --mau-chinh: #b65d2c; --mau-chinh-dam: #87431f; --mau-phu: #e1b448;
+  --mau-chu: #413343; --mau-chu-nhat: #605362; --mau-nen: #fff8e9; --mau-nen-2: #f1e5ce;
+  --mau-the: #fffdf7; --mau-vien: #e0c58d; --bong: 0 6px 0 #e7d7b8;
+}
+:root[data-su-kien="20-10"] {
+  --mau-chinh: #a83e68; --mau-chinh-dam: #7f2e4e; --mau-phu: #dab56b;
+  --mau-chu: #4c3443; --mau-chu-nhat: #6a5263; --mau-nen: #fff5f7; --mau-nen-2: #f3e5e9;
+  --mau-the: #fffdfc; --mau-vien: #e3c2ce; --bong: 0 6px 0 #e7d3da;
+}
+:root[data-su-kien="20-11"] {
+  --mau-chinh: #347287; --mau-chinh-dam: #285566; --mau-phu: #d7ae58;
+  --mau-chu: #30434d; --mau-chu-nhat: #51646d; --mau-nen: #f3f8f9; --mau-nen-2: #e3eef0;
+  --mau-the: #fffefd; --mau-vien: #c2d6da; --bong: 0 6px 0 #cfdee0;
+}
+:root[data-su-kien] .nut--chinh { box-shadow: 0 4px 0 var(--mau-chinh-dam); }
+:root[data-su-kien] .nut--chinh:active { box-shadow: 0 1px 0 var(--mau-chinh-dam); }
+:root[data-su-kien] .chip.dang-chon { box-shadow: 0 3px 0 var(--mau-chinh-dam); }
+:root[data-su-kien] .chan-trang { background: var(--mau-chu); }
+
 /* Hai nút gửi đơn (Zalo + Messenger) xếp chồng: chừa khoảng cách */
 .bao-zalo .nut + .nut { margin-top: 8px; }
+
+/* Tra cứu và liên hệ: giới hạn bề ngang, giảm khoảng trống trên/dưới. */
+#tra-cuu { padding-block: 32px; }
+#tra-cuu > .khung { max-width: 820px; }
+#tra-cuu .tra-cuu, #tra-cuu .the-tra-cuu { max-width: 100%; }
+.chan-trang { padding: 20px 0; }
+.chan-trang__trong { max-width: 1000px; gap: 12px; }
+.chan-trang__lien-he { gap: 8px; align-items: center; }
+.chan-trang__lien-he .nut { padding: 9px 14px; }
+@media (min-width: 720px) {
+  #tra-cuu { padding-block: 36px; }
+  .chan-trang__trong { grid-template-columns: minmax(0, 1fr) auto; }
+}
+
+/* Tết Việt: đèn lồng, mây vàng và hoa mai thay cho chấm cốm nhiều màu. */
+:root[data-su-kien="tet"] body {
+  background-color: #fff7e8;
+  background-image: url("../anh/hoa-tiet-tet.svg");
+  background-size: 360px 320px;
+}
+:root[data-su-kien="tet"] .dau-trang { border-bottom: 2px solid #e4b342; }
+:root[data-su-kien="tet"] .mo-dau {
+  background: linear-gradient(160deg, #f2dcae, #fff2d6);
+  border-top: 5px solid #a91824;
+}
+:root[data-su-kien="tet"] .muc--nen { background-color: #f8e8c8; }
+
+/* Họa tiết theo từng dịp: nền nhẹ để sản phẩm vẫn là điểm nhìn chính. */
+:root[data-su-kien="valentine"] body { background-color: #fff3f6; background-image: url("../anh/hoa-tiet-valentine.svg"); background-size: 300px 280px; }
+:root[data-su-kien="valentine"] .mo-dau { background: linear-gradient(145deg, #f9dce6, #fff3f6); }
+:root[data-su-kien="8-3"] body { background-color: #fbf4f7; background-image: url("../anh/hoa-tiet-8-3.svg"); background-size: 320px 300px; }
+:root[data-su-kien="8-3"] .mo-dau { background: linear-gradient(145deg, #f1e1ea, #fbf5f6); }
+:root[data-su-kien="trung-thu"] body { background-color: #fff8e9; background-image: url("../anh/hoa-tiet-trung-thu.svg"); background-size: 320px 300px; }
+:root[data-su-kien="trung-thu"] .mo-dau { background: linear-gradient(145deg, #f1dfba, #fff5df); }
+:root[data-su-kien="20-10"] body { background-color: #fff5f7; background-image: url("../anh/hoa-tiet-20-10.svg"); background-size: 320px 300px; }
+:root[data-su-kien="20-10"] .mo-dau { background: linear-gradient(145deg, #f3dfe4, #fff5f5); }
+:root[data-su-kien="20-11"] body { background-color: #f3f8f9; background-image: url("../anh/hoa-tiet-20-11.svg"); background-size: 320px 300px; }
+:root[data-su-kien="20-11"] .mo-dau { background: linear-gradient(145deg, #e0ecef, #f5f8f6); }
+:root[data-su-kien="he"] { --mau-chinh: #168675; --mau-chinh-dam: #10695c; --mau-phu: #e8c34b; --mau-chu: #28524c; --mau-chu-nhat: #4a726b; --mau-nen: #f0faf6; --mau-nen-2: #dff2e9; --mau-the: #fffefa; --mau-vien: #b8dbcb; --bong: 0 6px 0 #c8e4d4; }
+:root[data-su-kien="he"] body { background-color: #f0faf6; background-image: url("../anh/hoa-tiet-he.svg"); background-size: 320px 300px; }
+:root[data-su-kien="he"] .mo-dau { background: linear-gradient(145deg, #d8f0e8, #f8f3d9); }
+:root[data-su-kien="valentine"] .dau-trang,
+:root[data-su-kien="8-3"] .dau-trang,
+:root[data-su-kien="trung-thu"] .dau-trang,
+:root[data-su-kien="20-10"] .dau-trang,
+:root[data-su-kien="20-11"] .dau-trang,
+:root[data-su-kien="he"] .dau-trang { border-bottom: 2px solid var(--mau-vien); }
+:root[data-su-kien="valentine"] .mo-dau,
+:root[data-su-kien="8-3"] .mo-dau,
+:root[data-su-kien="trung-thu"] .mo-dau,
+:root[data-su-kien="20-10"] .mo-dau,
+:root[data-su-kien="20-11"] .mo-dau,
+:root[data-su-kien="he"] .mo-dau { border-top: 4px solid var(--mau-chinh); }
